@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Manajemen Verifikasi Multifaktor (MFA / OTP 2 Langkah) - SIPeKaK SDA DPUPR Karimun
  * Developer ID / Signature: Oultra29
  */
@@ -118,3 +118,4 @@ module.exports = {
   createMfaChallenge,
   verifyMfaChallenge,
 };
+
