@@ -62,6 +62,41 @@ app.use((req, res, next) => {
   next();
 });
 
+// Pastikan inisialisasi akun default & kolom photo selesai sebelum route diakses (aman untuk Vercel serverless)
+let initPromise = null;
+function initDatabase() {
+  if (!initPromise) {
+    initPromise = (async () => {
+      await ensureDefaultUser(prisma);
+      await prisma.$executeRawUnsafe(`
+        DO $$
+        BEGIN
+          IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'user') THEN
+            ALTER TABLE "user" ADD COLUMN IF NOT EXISTS photo TEXT;
+          END IF;
+          IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'users') THEN
+            ALTER TABLE "users" ADD COLUMN IF NOT EXISTS photo TEXT;
+          END IF;
+        END $$;
+      `);
+    })().catch((err) => {
+      initPromise = null;
+      throw err;
+    });
+  }
+  return initPromise;
+}
+
+app.use(async (req, res, next) => {
+  try {
+    await initDatabase();
+    next();
+  } catch (err) {
+    console.error('[Oultra29 DB Init Error]', err.message);
+    next();
+  }
+});
+
 const verifyToken = require('./middleware/verifyToken');
 const authRoutes = require('./routes/authRoutes');
 const squadRoutes = require('./routes/squadRoutes');
@@ -134,26 +169,20 @@ app.use((err, req, res, next) => {
 
 async function startServer() {
   try {
-    await ensureDefaultUser(prisma);
-    await prisma.$executeRawUnsafe(`
-      DO $$
-      BEGIN
-        IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'user') THEN
-          ALTER TABLE "user" ADD COLUMN IF NOT EXISTS photo TEXT;
-        END IF;
-        IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'users') THEN
-          ALTER TABLE "users" ADD COLUMN IF NOT EXISTS photo TEXT;
-        END IF;
-      END $$;
-    `);
-    app.listen(PORT, () => {
-      console.log(`[Oultra29] Server backend berjalan aman di port ${PORT} (mode: ${isProduction ? 'production' : 'development'})`);
-    });
+    await initDatabase();
+    if (process.env.VERCEL !== '1') {
+      app.listen(PORT, () => {
+        console.log(`[Oultra29] Server backend berjalan aman di port ${PORT} (mode: ${isProduction ? 'production' : 'development'})`);
+      });
+    }
   } catch (err) {
     console.error('[Oultra29] Gagal menjalankan server:', err.message);
-    process.exit(1);
+    if (process.env.VERCEL !== '1') {
+      process.exit(1);
+    }
   }
 }
 
 startServer();
 
+module.exports = app;
