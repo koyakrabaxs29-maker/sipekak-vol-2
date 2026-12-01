@@ -128,7 +128,7 @@ const handleSubmit = async () => {
 
   try {
     submitting.value = true;
-    const url = isEditMode.value ? `/api/squad/${squadId.value}` : "/api/squad";
+    const url = isEditMode.value ? `https://sipekak-vol-2.vercel.app/api/squad/${squadId.value}` : "https://sipekak-vol-2.vercel.app/api/squad";
     const method = isEditMode.value ? "PUT" : "POST";
 
     const response = await fetch(url, {
@@ -437,7 +437,7 @@ onMounted(() => {
                 class="block text-xs font-extrabold uppercase tracking-wider text-teal-900"
               >
                 Password Akun Login
-                <span class="text-[11px] font-semibold text-teal-600">(Opsional - Aktivasi Mandiri via OTP WA)</span>
+                <span class="text-[11px] font-semibold text-teal-600">(Opsional - Aktivasi Mandiri di Halaman Login)</span>
               </label>
               <div class="relative">
                 <input
@@ -449,7 +449,7 @@ onMounted(() => {
                   :placeholder="
                     isEditMode
                       ? 'Kosongkan jika tidak ingin mengubah password...'
-                      : 'Kosongkan agar pegawai membuat password sendiri via OTP WhatsApp...'
+                      : 'Kosongkan agar pegawai mengaktifkan akun & password sendiri saat login...'
                   "
                   class="w-full px-4 py-2.5 pr-24 rounded-xl bg-white border border-cyan-200 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 text-sm font-semibold text-teal-950 placeholder-teal-600/45 focus:outline-none transition"
                 />
@@ -500,6 +500,7 @@ onMounted(() => {
     </div>
   </div>
 </template>
+
 
 
 
