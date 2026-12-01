@@ -1,20 +1,11 @@
 /**
-- Manajemen Verifikasi Multifaktor Mandiri (TOTP RFC 6238) - SIPeKaK SDA DPUPR Karimun
-- 100% Mandiri di Backend tanpa API Pihak Ketiga (Zero Fonnte/WA/SMTP)
+- Manajemen Verifikasi Multifaktor Mandiri & Stateless (TOTP RFC 6238) - SIPeKaK SDA DPUPR Karimun
+- 100% Kompatibel dengan Vercel Serverless (Tanpa In-Memory Map yang Hilang Antar-Instance)
 - Developer ID / Signature: Oultra29
  */
 const crypto = require('crypto');
-
-const OTP_TTL_MS = 5 * 60 * 1000;
-const MAX_OTP_ATTEMPTS = 5;
-const pendingChallenges = new Map();
-
-setInterval(() => {
-  const now = Date.now();
-  for (const [id, item] of pendingChallenges.entries()) {
-    if (now > item.expiresAt) pendingChallenges.delete(id);
-  }
-}, 5 * 60 * 1000).unref();
+const jwt = require('jsonwebtoken');
+const { JWT_SECRET } = require('../config/jwtConfig');
 
 const BASE32_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 
@@ -75,8 +66,8 @@ const generateTotpCode = (secret, counterOffset = 0) => {
 const verifyTotpToken = (secret, inputCode) => {
   const clean = String(inputCode || '').replace(/\D/g, '');
   if (clean.length !== 6 || !secret) return false;
-  // Toleransi +-1 jendela waktu (30 detik) untuk selisih jam perangkat
-  for (let offset = -1; offset <= 1; offset++) {
+  // Toleransi +-2 jendela waktu (60 detik) untuk selisih jam perangkat
+  for (let offset = -2; offset <= 2; offset++) {
     if (generateTotpCode(secret, offset) === clean) return true;
   }
   return false;
@@ -96,25 +87,28 @@ const isMfaRequiredForTier = (tier) => {
 };
 
 const createMfaChallenge = (user, tier, purpose = 'LOGIN', tempSecret = null) => {
-  const challengeId = crypto.randomUUID();
   const secretToUse = tempSecret || user.totp_secret;
   const isSetupRequired = !user.totp_secret;
 
-  pendingChallenges.set(challengeId, {
-    userId: user.id,
-    nip: user.nip,
-    tier,
-    purpose,
-    totpSecret: secretToUse,
-    isSetupRequired,
-    attempts: 0,
-    expiresAt: Date.now() + OTP_TTL_MS,
-  });
+  // Simpan konteks tantangan ke dalam Signed JWT berdurasi 5 menit (Stateless)
+  const challengeToken = jwt.sign(
+    {
+      type: 'MFA_CHALLENGE',
+      userId: user.id,
+      nip: user.nip,
+      tier,
+      purpose,
+      totpSecret: secretToUse,
+      isSetupRequired,
+    },
+    JWT_SECRET,
+    { expiresIn: '5m' }
+  );
 
   return {
     mfa_required: true,
     setup_required: isSetupRequired,
-    challenge_id: challengeId,
+    challenge_id: challengeToken,
     totp_secret: isSetupRequired ? secretToUse : undefined,
     otpauth_uri: isSetupRequired ? buildOtpAuthUri(user, secretToUse) : undefined,
     destination: 'Aplikasi Authenticator (6 Digit)',
@@ -123,34 +117,31 @@ const createMfaChallenge = (user, tier, purpose = 'LOGIN', tempSecret = null) =>
 };
 
 const verifyMfaChallenge = (challengeId, inputOtp, expectedPurpose = null) => {
-  const entry = pendingChallenges.get(String(challengeId || '').trim());
-  if (!entry) {
-    return { valid: false, message: 'Sesi verifikasi tidak ditemukan atau kedaluwarsa. Silakan ulangi proses.' };
+  let entry;
+  try {
+    entry = jwt.verify(String(challengeId || '').trim(), JWT_SECRET);
+  } catch (err) {
+    return {
+      valid: false,
+      message: 'Sesi verifikasi kedaluwarsa (melebihi 5 menit) atau tidak valid. Silakan ulangi login.',
+    };
+  }
+
+  if (!entry || entry.type !== 'MFA_CHALLENGE') {
+    return { valid: false, message: 'Token sesi verifikasi tidak valid.' };
   }
 
   if (expectedPurpose && entry.purpose !== expectedPurpose) {
     return { valid: false, message: 'Jenis sesi verifikasi tidak sesuai.' };
   }
 
-  if (Date.now() > entry.expiresAt) {
-    pendingChallenges.delete(challengeId);
-    return { valid: false, message: 'Sesi verifikasi kedaluwarsa (melebihi 5 menit). Silakan ulangi.' };
-  }
-
   if (!verifyTotpToken(entry.totpSecret, inputOtp)) {
-    entry.attempts += 1;
-    if (entry.attempts >= MAX_OTP_ATTEMPTS) {
-      pendingChallenges.delete(challengeId);
-      return { valid: false, message: 'Terlalu banyak percobaan kode salah (5x). Silakan mulai ulang.' };
-    }
-    pendingChallenges.set(challengeId, entry);
     return {
       valid: false,
-      message: `Kode OTP 6 digit tidak cocok. Pastikan jam HP otomatis & coba lagi (sisa ${MAX_OTP_ATTEMPTS - entry.attempts}x).`,
+      message: 'Kode OTP 6 digit tidak cocok. Pastikan jam di HP diatur Otomatis dan masukkan 6 angka terbaru.',
     };
   }
 
-  pendingChallenges.delete(challengeId);
   return {
     valid: true,
     userId: entry.userId,
