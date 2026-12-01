@@ -363,7 +363,7 @@ const fetchSquad = async () => {
 const handleDelete = async (id, nama) => {
   if (!confirm(`Apakah Anda yakin ingin menghapus personil "${nama}"?`)) return;
   try {
-    const response = await fetch(`/api/squad/${id}`, {
+    const response = await fetch(`https://sipekak-vol-2.vercel.app/api/squad/${id}`, {
       method: "DELETE",
       headers: { "X-Developer": "Oultra29", ...(localStorage.getItem("token") ? { Authorization: `Bearer ${localStorage.getItem("token")}` } : {}) },
     });
@@ -384,5 +384,6 @@ onMounted(() => {
   fetchSquad();
 });
 </script>
+
 
 

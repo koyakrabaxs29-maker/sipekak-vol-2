@@ -63,7 +63,7 @@ const fetchPersonilDetail = async () => {
     loadingData.value = true;
     errorMessage.value = "";
 
-    const resDetail = await fetch(`/api/squad/${squadId.value}`, {
+    const resDetail = await fetch(`https://sipekak-vol-2.vercel.app/api/squad/${squadId.value}`, {
       headers: { "X-Developer": "Oultra29", ...(localStorage.getItem("token") ? { Authorization: `Bearer ${localStorage.getItem("token")}` } : {}) },
     });
 
@@ -500,6 +500,7 @@ onMounted(() => {
     </div>
   </div>
 </template>
+
 
 
 

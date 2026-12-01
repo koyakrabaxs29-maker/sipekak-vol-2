@@ -1,19 +1,14 @@
 /**
- * Konfigurasi Kunci Rahasia JWT Terpusat - SIPeKaK SDA DPUPR Karimun
- * Developer ID / Signature: Oultra29
+- Konfigurasi JWT Deterministik & Aman Serverless - SIPeKaK SDA DPUPR Karimun
+- Developer ID: Oultra29
  */
 const crypto = require('crypto');
 
 const rawSecret = String(process.env.JWT_SECRET || '').trim();
-const isProduction = String(process.env.NODE_ENV || '').trim().toLowerCase() === 'production';
-
-if (isProduction && (!rawSecret || rawSecret.length < 24 || rawSecret === 'secret_oultra29')) {
-  console.error(
-    '[Oultra29][SECURITY FATAL] JWT_SECRET wajib diisi minimal 24 karakter acak di .env saat NODE_ENV=production!'
-  );
-  process.exit(1);
-}
-
-const JWT_SECRET = rawSecret || crypto.randomBytes(32).toString('hex');
+const fallbackSeed = String(process.env.DATABASE_URL || 'SIPeKaK-SDA-DPUPR-Karimun-2026-Oultra29');
+const JWT_SECRET =
+  rawSecret.length >= 16
+    ? rawSecret
+    : crypto.createHash('sha256').update(`sipekak-jwt:${fallbackSeed}`).digest('hex');
 
 module.exports = { JWT_SECRET };

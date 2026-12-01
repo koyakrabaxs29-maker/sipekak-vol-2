@@ -16,8 +16,7 @@ try {
 }
 const { PrismaClient } = require('@prisma/client');
 const verifyToken = require('../middleware/verifyToken');
-const { authorizeWriteTiers, authorizeTiers } = require('../middleware/roleMiddleware');
-router.use(verifyToken, authorizeTiers('ADMIN_KPA'));
+const { authorizeTiers } = require('../middleware/roleMiddleware');
 
 const db = new PrismaClient();
 
@@ -29,6 +28,7 @@ const publicUserSelect = {
   jabatan_kegiatan: true,
   no_handphone: true,
   photo: true,
+  is_activated: true,
 };
 
 const isKepalaBidang = (jabatan = '') =>
@@ -73,7 +73,7 @@ const sortSdaSquad = (list = []) => {
   return [...kabid, ...top3Fungsional, ...kelompokAbjad];
 };
 
-// GET: Ambil semua data personil SDA Squad (tanpa field password)
+// GET: Semua pengguna terautentikasi dapat melihat daftar SDA Squad
 router.get('/', verifyToken, async (req, res) => {
   try {
     const rawList = await db.user.findMany({
@@ -88,7 +88,7 @@ router.get('/', verifyToken, async (req, res) => {
   }
 });
 
-// GET: Ambil detail personil berdasarkan ID (tanpa field password)
+// GET: Detail personil berdasarkan ID
 router.get('/:id', verifyToken, async (req, res) => {
   try {
     const { id } = req.params;
@@ -97,9 +97,7 @@ router.get('/:id', verifyToken, async (req, res) => {
       select: publicUserSelect,
     });
     if (!user) {
-      return res
-        .status(404)
-        .json({ success: false, message: 'Personil tidak ditemukan.' });
+      return res.status(404).json({ success: false, message: 'Personil tidak ditemukan.' });
     }
     res.json({ success: true, developer: 'Oultra29', data: user });
   } catch (err) {
@@ -108,8 +106,8 @@ router.get('/:id', verifyToken, async (req, res) => {
   }
 });
 
-// POST: Tambah personil baru
-router.post('/', verifyToken, async (req, res) => {
+// POST: Tambah personil baru (Password opsional - pegawai dapat aktivasi mandiri)
+router.post('/', verifyToken, authorizeTiers('ADMIN_KPA'), async (req, res) => {
   try {
     const {
       nip,
@@ -117,21 +115,19 @@ router.post('/', verifyToken, async (req, res) => {
       jabatan_struktural,
       jabatan_kegiatan,
       no_handphone,
+      whatsapp,
       password,
     } = req.body;
 
-    if (!nip || !nama_lengkap || !password) {
+    if (!nip || !nama_lengkap) {
       return res.status(400).json({
         success: false,
-        message: 'NIP, Nama Lengkap, dan Password wajib diisi.',
+        message: 'NIP dan Nama Lengkap wajib diisi.',
       });
     }
 
     const cleanNip = String(nip).trim();
-    const existing = await db.user.findUnique({
-      where: { nip: cleanNip },
-    });
-
+    const existing = await db.user.findUnique({ where: { nip: cleanNip } });
     if (existing) {
       return res.status(400).json({
         success: false,
@@ -139,7 +135,8 @@ router.post('/', verifyToken, async (req, res) => {
       });
     }
 
-    const hashedPassword = await bcrypt.hash(password, 10);
+    const hasPassword = Boolean(password && String(password).trim().length > 0);
+    const hashedPassword = hasPassword ? await bcrypt.hash(String(password).trim(), 10) : null;
 
     const newUser = await db.user.create({
       data: {
@@ -147,15 +144,18 @@ router.post('/', verifyToken, async (req, res) => {
         nama_lengkap: String(nama_lengkap).trim(),
         jabatan_struktural: jabatan_struktural || '',
         jabatan_kegiatan: jabatan_kegiatan || '',
-        no_handphone: no_handphone || '',
+        no_handphone: String(no_handphone || whatsapp || '').trim(),
         password: hashedPassword,
+        is_activated: hasPassword,
       },
       select: publicUserSelect,
     });
 
     res.status(201).json({
       success: true,
-      message: 'Personil berhasil disimpan.',
+      message: hasPassword
+        ? 'Personil berhasil disimpan.'
+        : 'Personil berhasil didaftarkan! Pegawai dapat mengaktifkan akunnya secara mandiri di halaman login.',
       developer: 'Oultra29',
       data: newUser,
     });
@@ -166,7 +166,7 @@ router.post('/', verifyToken, async (req, res) => {
 });
 
 // PUT: Update personil berdasarkan ID
-router.put('/:id', verifyToken, async (req, res) => {
+router.put('/:id', verifyToken, authorizeTiers('ADMIN_KPA'), async (req, res) => {
   try {
     const { id } = req.params;
     const {
@@ -175,6 +175,7 @@ router.put('/:id', verifyToken, async (req, res) => {
       jabatan_struktural,
       jabatan_kegiatan,
       no_handphone,
+      whatsapp,
       password,
     } = req.body;
 
@@ -183,11 +184,12 @@ router.put('/:id', verifyToken, async (req, res) => {
       nama_lengkap: nama_lengkap ? String(nama_lengkap).trim() : undefined,
       jabatan_struktural,
       jabatan_kegiatan,
-      no_handphone,
+      no_handphone: no_handphone !== undefined ? no_handphone : whatsapp,
     };
 
-    if (password && password.trim() !== '') {
-      updateData.password = await bcrypt.hash(password, 10);
+    if (password && String(password).trim() !== '') {
+      updateData.password = await bcrypt.hash(String(password).trim(), 10);
+      updateData.is_activated = true;
     }
 
     const updated = await db.user.update({
@@ -209,12 +211,10 @@ router.put('/:id', verifyToken, async (req, res) => {
 });
 
 // DELETE: Hapus personil berdasarkan ID
-router.delete('/:id', verifyToken, async (req, res) => {
+router.delete('/:id', verifyToken, authorizeTiers('ADMIN_KPA'), async (req, res) => {
   try {
     const { id } = req.params;
-    await db.user.delete({
-      where: { id: Number(id) },
-    });
+    await db.user.delete({ where: { id: Number(id) } });
     res.json({
       success: true,
       message: 'Personil berhasil dihapus.',
@@ -227,6 +227,3 @@ router.delete('/:id', verifyToken, async (req, res) => {
 });
 
 module.exports = router;
-
-
-
