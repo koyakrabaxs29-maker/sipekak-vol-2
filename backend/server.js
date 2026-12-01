@@ -37,6 +37,7 @@ const defaultOrigins = [
   'https://frontend-rho-two-91.vercel.app',
   'https://frontend-git-main-oultra-tech.vercel.app',
   'https://sipekak-vol-2.vercel.app',
+  'https://sipekakv2.vercel.app',
 ];
 const envOrigins = String(process.env.ALLOWED_ORIGINS || '')
   .split(',')
@@ -46,7 +47,7 @@ const allowedOrigins = Array.from(new Set([...defaultOrigins, ...envOrigins]));
 
 const isAllowedVercelPreview = (origin = '') =>
   /^https:\/\/frontend(-[a-z0-9-]+)?-oultra-tech\.vercel\.app$/i.test(origin) ||
-  /^https:\/\/sipekak-vol-2(-[a-z0-9-]+)?\.vercel\.app$/i.test(origin);
+  /^https:\/\/sipekak(-vol-2|v2)(-[a-z0-9-]+)?\.vercel\.app$/i.test(origin);
 
 const corsConfig = {
   origin(origin, callback) {
@@ -198,6 +199,7 @@ async function startServer() {
 startServer();
 
 module.exports = app;
+
 
 
 
