@@ -24,6 +24,7 @@ model user {
   photo              String?
   password           String?
   is_activated       Boolean         @default(true)
+  totp_secret        String?
   createdAt          DateTime        @default(now())
   updatedAt          DateTime        @updatedAt
   sipd_sync_logs     sipd_sync_log[]
@@ -185,3 +186,4 @@ model pembayaran {
 
   kegiatan         kegiatan @relation(fields: [kegiatan_id], references: [id], onDelete: Cascade)
 }
+

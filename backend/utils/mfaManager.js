@@ -1,21 +1,92 @@
 /**
-- Manajemen Verifikasi Multifaktor (MFA / OTP 2 Langkah) & Aktivasi SDA Squad
+- Manajemen Verifikasi Multifaktor Mandiri (TOTP RFC 6238) - SIPeKaK SDA DPUPR Karimun
+- 100% Mandiri di Backend tanpa API Pihak Ketiga (Zero Fonnte/WA/SMTP)
 - Developer ID / Signature: Oultra29
  */
 const crypto = require('crypto');
 
-const OTP_TTL_MS = 5 * 60 * 1000; // Berlaku 5 menit
-const MAX_OTP_ATTEMPTS = 3;
+const OTP_TTL_MS = 5 * 60 * 1000;
+const MAX_OTP_ATTEMPTS = 5;
 const pendingChallenges = new Map();
 
 setInterval(() => {
   const now = Date.now();
   for (const [id, item] of pendingChallenges.entries()) {
-    if (now > item.expiresAt) {
-      pendingChallenges.delete(id);
-    }
+    if (now > item.expiresAt) pendingChallenges.delete(id);
   }
 }, 5 * 60 * 1000).unref();
+
+const BASE32_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+
+const generateTotpSecret = (bytesLength = 20) => {
+  const buffer = crypto.randomBytes(bytesLength);
+  let bits = 0;
+  let value = 0;
+  let output = '';
+  for (let i = 0; i < buffer.length; i++) {
+    value = (value << 8) | buffer[i];
+    bits += 8;
+    while (bits >= 5) {
+      output += BASE32_ALPHABET[(value >>> (bits - 5)) & 31];
+      bits -= 5;
+    }
+  }
+  if (bits > 0) {
+    output += BASE32_ALPHABET[(value << (5 - bits)) & 31];
+  }
+  return output;
+};
+
+const base32ToBuffer = (base32) => {
+  const clean = String(base32 || '').toUpperCase().replace(/[^A-Z2-7]/g, '');
+  let bits = 0;
+  let value = 0;
+  const bytes = [];
+  for (let i = 0; i < clean.length; i++) {
+    const idx = BASE32_ALPHABET.indexOf(clean[i]);
+    if (idx === -1) continue;
+    value = (value << 5) | idx;
+    bits += 5;
+    if (bits >= 8) {
+      bytes.push((value >>> (bits - 8)) & 255);
+      bits -= 8;
+    }
+  }
+  return Buffer.from(bytes);
+};
+
+const generateTotpCode = (secret, counterOffset = 0) => {
+  const key = base32ToBuffer(secret);
+  const counter = Math.floor(Date.now() / 1000 / 30) + counterOffset;
+  const counterBuf = Buffer.alloc(8);
+  counterBuf.writeBigUInt64BE(BigInt(counter));
+
+  const hmac = crypto.createHmac('sha1', key).update(counterBuf).digest();
+  const offset = hmac[hmac.length - 1] & 0x0f;
+  const binary =
+    ((hmac[offset] & 0x7f) << 24) |
+    ((hmac[offset + 1] & 0xff) << 16) |
+    ((hmac[offset + 2] & 0xff) << 8) |
+    (hmac[offset + 3] & 0xff);
+
+  return String(binary % 1000000).padStart(6, '0');
+};
+
+const verifyTotpToken = (secret, inputCode) => {
+  const clean = String(inputCode || '').replace(/\D/g, '');
+  if (clean.length !== 6 || !secret) return false;
+  // Toleransi +-1 jendela waktu (30 detik) untuk selisih jam perangkat
+  for (let offset = -1; offset <= 1; offset++) {
+    if (generateTotpCode(secret, offset) === clean) return true;
+  }
+  return false;
+};
+
+const buildOtpAuthUri = (user, secret) => {
+  const issuer = encodeURIComponent('SIPeKaK SDA Karimun');
+  const label = encodeURIComponent(`SIPeKaK:${user.nip}`);
+  return `otpauth://totp/${label}?secret=${secret}&issuer=${issuer}&algorithm=SHA1&digits=6&period=30`;
+};
 
 const isMfaRequiredForTier = (tier) => {
   const mode = String(process.env.ENABLE_MFA || 'true').trim().toLowerCase();
@@ -24,118 +95,74 @@ const isMfaRequiredForTier = (tier) => {
   return tier === 'ADMIN_KPA' || tier === 'PEJABAT_TEKNIS_KEUANGAN';
 };
 
-const normalizePhone = (phone = '') => {
-  let clean = String(phone).replace(/\D/g, '');
-  if (clean.startsWith('0')) clean = '62' + clean.slice(1);
-  return clean;
-};
-
-const maskPhone = (phone = '') => {
-  const clean = normalizePhone(phone);
-  if (clean.length < 6) return 'Nomor Terdaftar';
-  return `${clean.slice(0, 4)}****${clean.slice(-3)}`;
-};
-
-const dispatchOtpNotification = async (user, otpCode, purpose = 'LOGIN') => {
-  const phone = normalizePhone(user.no_handphone);
-  const waGatewayUrl = String(process.env.WA_GATEWAY_URL || 'https://api.fonnte.com/send').trim();
-  const waToken = String(process.env.FONNTE_TOKEN || process.env.WA_GATEWAY_TOKEN || '').trim();
-
-  console.log(
-    `[Oultra29][MFA][${purpose}] Kode OTP untuk ${user.nama_lengkap} (NIP: ${user.nip}): ${otpCode} -> Target: ${phone || 'KOSONG'}`
-  );
-
-  if (!waToken || !phone) {
-    console.warn('[Oultra29][MFA] FONNTE_TOKEN atau no_handphone kosong, OTP tidak dikirim ke WA.');
-    return { sent: false, reason: 'Konfigurasi token Fonnte atau nomor tujuan belum tersedia' };
-  }
-
-  const label = purpose === 'ACTIVATE' ? 'Aktivasi Akun / Atur Kata Sandi' : 'Login Sistem';
-  const messageText = `*SIPeKaK Bidang SDA DPUPR Karimun*\nKode Verifikasi (OTP) ${label} Anda: *${otpCode}*\nBerlaku 5 menit. Jangan berikan kode ini kepada siapa pun.`;
-
-  try {
-    const isFonnte = waGatewayUrl.includes('fonnte.com');
-    const response = await fetch(waGatewayUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: isFonnte ? waToken : `Bearer ${waToken}`,
-      },
-      body: JSON.stringify({
-        target: phone,
-        message: messageText,
-        countryCode: '62',
-      }),
-    });
-
-    const result = await response.json().catch(() => ({}));
-    console.log('[Oultra29][MFA] Respons Fonnte:', JSON.stringify(result));
-    return { sent: Boolean(result.status ?? response.ok), detail: result };
-  } catch (err) {
-    console.warn('[Oultra29][MFA] Gagal mengirim OTP ke Fonnte:', err.message);
-    return { sent: false, reason: err.message };
-  }
-};
-
-const createMfaChallenge = async (user, tier, purpose = 'LOGIN') => {
+const createMfaChallenge = (user, tier, purpose = 'LOGIN', tempSecret = null) => {
   const challengeId = crypto.randomUUID();
-  const otpCode = String(crypto.randomInt(100000, 999999));
+  const secretToUse = tempSecret || user.totp_secret;
+  const isSetupRequired = !user.totp_secret;
 
   pendingChallenges.set(challengeId, {
     userId: user.id,
     nip: user.nip,
     tier,
     purpose,
-    otpCode,
+    totpSecret: secretToUse,
+    isSetupRequired,
     attempts: 0,
     expiresAt: Date.now() + OTP_TTL_MS,
   });
 
-  const waResult = await dispatchOtpNotification(user, otpCode, purpose);
-
   return {
     mfa_required: true,
+    setup_required: isSetupRequired,
     challenge_id: challengeId,
-    destination: maskPhone(user.no_handphone),
+    totp_secret: isSetupRequired ? secretToUse : undefined,
+    otpauth_uri: isSetupRequired ? buildOtpAuthUri(user, secretToUse) : undefined,
+    destination: 'Aplikasi Authenticator (6 Digit)',
     expires_in_seconds: 300,
-    wa_sent: waResult.sent,
   };
 };
 
 const verifyMfaChallenge = (challengeId, inputOtp, expectedPurpose = null) => {
   const entry = pendingChallenges.get(String(challengeId || '').trim());
   if (!entry) {
-    return { valid: false, message: 'Sesi verifikasi OTP tidak ditemukan atau sudah kedaluwarsa. Silakan ulangi proses.' };
+    return { valid: false, message: 'Sesi verifikasi tidak ditemukan atau kedaluwarsa. Silakan ulangi proses.' };
   }
 
   if (expectedPurpose && entry.purpose !== expectedPurpose) {
-    return { valid: false, message: 'Jenis sesi OTP tidak sesuai.' };
+    return { valid: false, message: 'Jenis sesi verifikasi tidak sesuai.' };
   }
 
   if (Date.now() > entry.expiresAt) {
     pendingChallenges.delete(challengeId);
-    return { valid: false, message: 'Kode OTP telah kedaluwarsa (melebihi 5 menit). Silakan minta kode baru.' };
+    return { valid: false, message: 'Sesi verifikasi kedaluwarsa (melebihi 5 menit). Silakan ulangi.' };
   }
 
-  const cleanOtp = String(inputOtp || '').trim();
-  if (entry.otpCode !== cleanOtp) {
+  if (!verifyTotpToken(entry.totpSecret, inputOtp)) {
     entry.attempts += 1;
     if (entry.attempts >= MAX_OTP_ATTEMPTS) {
       pendingChallenges.delete(challengeId);
-      return { valid: false, message: 'Terlalu banyak percobaan OTP salah (3x). Silakan minta kode baru.' };
+      return { valid: false, message: 'Terlalu banyak percobaan kode salah (5x). Silakan mulai ulang.' };
     }
     pendingChallenges.set(challengeId, entry);
     return {
       valid: false,
-      message: `Kode OTP tidak sesuai. Sisa percobaan: ${MAX_OTP_ATTEMPTS - entry.attempts}x.`,
+      message: `Kode OTP 6 digit tidak cocok. Pastikan jam HP otomatis & coba lagi (sisa ${MAX_OTP_ATTEMPTS - entry.attempts}x).`,
     };
   }
 
   pendingChallenges.delete(challengeId);
-  return { valid: true, userId: entry.userId, nip: entry.nip, tier: entry.tier };
+  return {
+    valid: true,
+    userId: entry.userId,
+    nip: entry.nip,
+    tier: entry.tier,
+    totpSecret: entry.totpSecret,
+    isSetupRequired: entry.isSetupRequired,
+  };
 };
 
 module.exports = {
+  generateTotpSecret,
   isMfaRequiredForTier,
   createMfaChallenge,
   verifyMfaChallenge,
