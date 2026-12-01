@@ -10,6 +10,7 @@ const cors = require('cors');
 const path = require('path');
 const { PrismaClient } = require('@prisma/client');
 const ensureDefaultUser = require('./config/ensureDefaultUser');
+const { sanitizeInputMiddleware, globalApiRateLimiter, strictAuthRateLimiter } = require('./middleware/securityHardening');
 
 const app = express();
 const prisma = new PrismaClient();
@@ -67,6 +68,9 @@ app.options('*', cors(corsConfig));
 
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+app.use(sanitizeInputMiddleware);
+app.use('/api', globalApiRateLimiter);
+app.use('/api/auth', strictAuthRateLimiter);
 
 app.use((req, res, next) => {
   if (!isProduction || req.method !== 'GET') {
@@ -199,6 +203,7 @@ async function startServer() {
 startServer();
 
 module.exports = app;
+
 
 
 

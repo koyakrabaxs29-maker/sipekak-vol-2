@@ -3,6 +3,7 @@
 - Developer ID: Oultra29
  */
 const { JWT_SECRET } = require('../config/jwtConfig');
+const { isTokenRevoked } = require('../utils/sessionSecurity');
 const jwt = require('jsonwebtoken');
 
 const extractCookieToken = (req) => {
@@ -21,6 +22,14 @@ const verifyInternalStaff = (req, res, next) => {
       success: false,
       status: 'error',
       message: 'Akses ditolak. Sesi autentikasi tidak ditemukan.',
+    });
+  }
+
+  if (isTokenRevoked(token)) {
+    return res.status(401).json({
+      success: false,
+      status: 'error',
+      message: 'Sesi telah diakhiri (logout). Silakan login kembali.',
     });
   }
 
