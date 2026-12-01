@@ -31,17 +31,27 @@ app.use((req, res, next) => {
   next();
 });
 
-const defaultOrigins = ['http://localhost:5173', 'http://127.0.0.1:5173'];
+const defaultOrigins = [
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+  'https://frontend-rho-two-91.vercel.app',
+  'https://frontend-git-main-oultra-tech.vercel.app',
+  'https://sipekak-vol-2.vercel.app',
+];
 const envOrigins = String(process.env.ALLOWED_ORIGINS || '')
   .split(',')
   .map((o) => o.trim())
   .filter(Boolean);
-const allowedOrigins = envOrigins.length > 0 ? envOrigins : defaultOrigins;
+const allowedOrigins = Array.from(new Set([...defaultOrigins, ...envOrigins]));
+
+const isAllowedVercelPreview = (origin = '') =>
+  /^https:\/\/frontend(-[a-z0-9-]+)?-oultra-tech\.vercel\.app$/i.test(origin) ||
+  /^https:\/\/sipekak-vol-2(-[a-z0-9-]+)?\.vercel\.app$/i.test(origin);
 
 app.use(
   cors({
     origin(origin, callback) {
-      if (!origin || allowedOrigins.includes(origin)) {
+      if (!origin || allowedOrigins.includes(origin) || isAllowedVercelPreview(origin)) {
         return callback(null, true);
       }
       return callback(new Error(`Origin tidak diizinkan oleh kebijakan CORS SIPeKaK: ${origin}`));
@@ -51,6 +61,7 @@ app.use(
     allowedHeaders: ['Content-Type', 'Authorization'],
   })
 );
+app.options('*', cors());
 
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
@@ -186,3 +197,4 @@ async function startServer() {
 startServer();
 
 module.exports = app;
+
