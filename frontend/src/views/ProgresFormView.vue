@@ -51,10 +51,10 @@ const fetchDaftarKegiatan = async () => {
     // Ambil seluruh paket aktif dari 3 kategori menu Kegiatan (Perencanaan, Pengawasan, Konstruksi) + DPA aktif
     const [resPerencanaan, resPengawasan, resKonstruksi, resDpa] =
       await Promise.all([
-        fetch("/api/kegiatan?kategori=perencanaan", { headers }).then((r) => r.json()).catch(() => ({ data: [] })),
-        fetch("/api/kegiatan?kategori=pengawasan", { headers }).then((r) => r.json()).catch(() => ({ data: [] })),
-        fetch("/api/kegiatan?kategori=konstruksi", { headers }).then((r) => r.json()).catch(() => ({ data: [] })),
-        fetch("/api/sipd-dpa", { headers }).then((r) => r.json()).catch(() => ({ data: [] }))
+        fetch("https://sipekak-vol-2.vercel.app/api/kegiatan?kategori=perencanaan", { headers }).then((r) => r.json()).catch(() => ({ data: [] })),
+        fetch("https://sipekak-vol-2.vercel.app/api/kegiatan?kategori=pengawasan", { headers }).then((r) => r.json()).catch(() => ({ data: [] })),
+        fetch("https://sipekak-vol-2.vercel.app/api/kegiatan?kategori=konstruksi", { headers }).then((r) => r.json()).catch(() => ({ data: [] })),
+        fetch("https://sipekak-vol-2.vercel.app/api/sipd-dpa", { headers }).then((r) => r.json()).catch(() => ({ data: [] }))
       ]);
 
     const listDpa = Array.isArray(resDpa?.data)
@@ -151,7 +151,7 @@ onMounted(async () => {
   if (id) {
     isEditMode.value = true;
     try {
-      const res = await fetch(`/api/progres/${id}`, {
+      const res = await fetch(`https://sipekak-vol-2.vercel.app/api/progres/${id}`, {
         headers: { "X-Developer": "Oultra29", ...(localStorage.getItem("token") ? { Authorization: `Bearer ${localStorage.getItem("token")}` } : {}) }
       });
       const json = await res.json();
@@ -233,5 +233,6 @@ onMounted(async () => {
     </div>
   </div>
 </template>
+
 
 

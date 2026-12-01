@@ -343,7 +343,7 @@ const filteredSquadList = computed(() => {
 const fetchSquad = async () => {
   try {
     loading.value = true;
-    const response = await fetch("/api/squad", {
+    const response = await fetch("https://sipekak-vol-2.vercel.app/api/squad", {
       headers: { "X-Developer": "Oultra29", ...(localStorage.getItem("token") ? { Authorization: `Bearer ${localStorage.getItem("token")}` } : {}) },
     });
     const result = await response.json();
@@ -384,6 +384,7 @@ onMounted(() => {
   fetchSquad();
 });
 </script>
+
 
 
 

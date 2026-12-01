@@ -4,11 +4,11 @@
  */
 const express = require('express');
 const router = express.Router();
-const { authorizeWriteTiers } = require('../middleware/roleMiddleware');
-router.use(authorizeWriteTiers('ADMIN_KPA', 'PEJABAT_TEKNIS_KEUANGAN', 'PENGAWAS_STAF'));
 const verifyToken = require('../middleware/verifyToken');
+const { authorizeWriteTiers } = require('../middleware/roleMiddleware');
 const { validateBusinessPayload } = require('../middleware/businessValidationMiddleware');
 router.use(verifyToken);
+router.use(authorizeWriteTiers('ADMIN_KPA', 'PEJABAT_TEKNIS_KEUANGAN', 'PENGAWAS_STAF'));
 router.use(validateBusinessPayload);
 const { PrismaClient } = require('@prisma/client');
 const db = new PrismaClient();
@@ -236,6 +236,7 @@ router.delete('/:id', async (req, res) => {
 });
 
 module.exports = router;
+
 
 
 

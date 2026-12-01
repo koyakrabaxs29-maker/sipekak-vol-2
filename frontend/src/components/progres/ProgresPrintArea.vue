@@ -99,7 +99,7 @@ const handleBulkDelete = async () => {
   try {
     await Promise.all(
       selectedIds.value.map((id) =>
-        fetch(`/api/progres/${id}`, {
+        fetch(`https://sipekak-vol-2.vercel.app/api/progres/${id}`, {
           method: "DELETE",
           headers: { "X-Developer": "Oultra29", ...(localStorage.getItem("token") ? { Authorization: `Bearer ${localStorage.getItem("token")}` } : {}) }
         })
@@ -426,3 +426,4 @@ const handleBulkDelete = async () => {
     </div>
   </div>
 </template>
+

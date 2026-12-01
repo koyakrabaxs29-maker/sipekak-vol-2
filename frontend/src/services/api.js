@@ -61,7 +61,7 @@ const triggerAutoLogout = () => {
   const token = localStorage.getItem('token');
   if (!token) return;
 
-  fetch('/api/auth/logout', {
+  fetch('https://sipekak-vol-2.vercel.app/api/auth/logout', {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}` },
   }).catch(() => {});
@@ -88,4 +88,5 @@ if (typeof window !== 'undefined') {
 }
 
 export default api;
+
 

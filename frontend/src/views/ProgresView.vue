@@ -27,7 +27,7 @@ const fetchProgres = async () => {
   try {
     loading.value = true;
     errorMessage.value = "";
-    const response = await fetch("/api/progres", {
+    const response = await fetch("https://sipekak-vol-2.vercel.app/api/progres", {
       headers: { "X-Developer": "Oultra29", ...(localStorage.getItem("token") ? { Authorization: `Bearer ${localStorage.getItem("token")}` } : {}) }
     });
     const result = await response.json();
@@ -176,7 +176,7 @@ const handleHapusProgres = async (item) => {
 
   try {
     errorMessage.value = "";
-    const response = await fetch(`/api/progres/${item.id}`, {
+    const response = await fetch(`https://sipekak-vol-2.vercel.app/api/progres/${item.id}`, {
       method: "DELETE",
       headers: { "X-Developer": "Oultra29", ...(localStorage.getItem("token") ? { Authorization: `Bearer ${localStorage.getItem("token")}` } : {}) }
     });

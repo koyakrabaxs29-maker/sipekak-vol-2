@@ -76,7 +76,7 @@ const fetchPersonilDetail = async () => {
     }
 
     // Fallback jika endpoint backend hanya menyediakan GET /api/squad
-    const resList = await fetch("/api/squad", {
+    const resList = await fetch("https://sipekak-vol-2.vercel.app/api/squad", {
       headers: { "X-Developer": "Oultra29", ...(localStorage.getItem("token") ? { Authorization: `Bearer ${localStorage.getItem("token")}` } : {}) },
     });
     const listResult = await resList.json();
@@ -500,6 +500,7 @@ onMounted(() => {
     </div>
   </div>
 </template>
+
 
 
 
