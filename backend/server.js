@@ -59,7 +59,7 @@ const corsConfig = {
   },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'X-Developer', 'x-developer', 'X-Requested-With'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Developer', 'X-Developer-Id', 'x-developer', 'X-Developer-Id', 'X-Requested-With'],
   optionsSuccessStatus: 204,
 };
 
@@ -203,6 +203,7 @@ async function startServer() {
 startServer();
 
 module.exports = app;
+
 
 
 
