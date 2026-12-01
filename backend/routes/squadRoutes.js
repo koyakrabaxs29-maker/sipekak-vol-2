@@ -28,7 +28,6 @@ const publicUserSelect = {
   jabatan_kegiatan: true,
   no_handphone: true,
   photo: true,
-  is_activated: true,
 };
 
 const isKepalaBidang = (jabatan = '') =>
@@ -136,7 +135,7 @@ router.post('/', verifyToken, authorizeTiers('ADMIN_KPA'), async (req, res) => {
     }
 
     const hasPassword = Boolean(password && String(password).trim().length > 0);
-    const hashedPassword = hasPassword ? await bcrypt.hash(String(password).trim(), 10) : null;
+    const hashedPassword = await bcrypt.hash(hasPassword ? String(password).trim() : ('SDA_' + cleanNip), 10);
 
     const newUser = await db.user.create({
       data: {
@@ -146,7 +145,6 @@ router.post('/', verifyToken, authorizeTiers('ADMIN_KPA'), async (req, res) => {
         jabatan_kegiatan: jabatan_kegiatan || '',
         no_handphone: String(no_handphone || whatsapp || '').trim(),
         password: hashedPassword,
-        is_activated: hasPassword,
       },
       select: publicUserSelect,
     });
@@ -189,7 +187,6 @@ router.put('/:id', verifyToken, authorizeTiers('ADMIN_KPA'), async (req, res) =>
 
     if (password && String(password).trim() !== '') {
       updateData.password = await bcrypt.hash(String(password).trim(), 10);
-      updateData.is_activated = true;
     }
 
     const updated = await db.user.update({
@@ -227,3 +224,4 @@ router.delete('/:id', verifyToken, authorizeTiers('ADMIN_KPA'), async (req, res)
 });
 
 module.exports = router;
+
