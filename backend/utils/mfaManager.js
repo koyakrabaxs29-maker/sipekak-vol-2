@@ -1,6 +1,6 @@
-﻿/**
- * Manajemen Verifikasi Multifaktor (MFA / OTP 2 Langkah) - SIPeKaK SDA DPUPR Karimun
- * Developer ID / Signature: Oultra29
+/**
+- Manajemen Verifikasi Multifaktor (MFA / OTP 2 Langkah) & Aktivasi SDA Squad
+- Developer ID / Signature: Oultra29
  */
 const crypto = require('crypto');
 
@@ -8,7 +8,6 @@ const OTP_TTL_MS = 5 * 60 * 1000; // Berlaku 5 menit
 const MAX_OTP_ATTEMPTS = 3;
 const pendingChallenges = new Map();
 
-// Pembersihan otomatis tantangan OTP yang kedaluwarsa
 setInterval(() => {
   const now = Date.now();
   for (const [id, item] of pendingChallenges.entries()) {
@@ -22,46 +21,63 @@ const isMfaRequiredForTier = (tier) => {
   const mode = String(process.env.ENABLE_MFA || 'true').trim().toLowerCase();
   if (mode === 'false' || mode === '0' || mode === 'off') return false;
   if (mode === 'all') return true;
-  // Default ('true'): Wajib MFA untuk Pejabat Penandatangan & Administrator (Tier 1 & Tier 2)
   return tier === 'ADMIN_KPA' || tier === 'PEJABAT_TEKNIS_KEUANGAN';
 };
 
+const normalizePhone = (phone = '') => {
+  let clean = String(phone).replace(/\D/g, '');
+  if (clean.startsWith('0')) clean = '62' + clean.slice(1);
+  return clean;
+};
+
 const maskPhone = (phone = '') => {
-  const clean = String(phone).replace(/\D/g, '');
-  if (clean.length < 6) return 'Nomor Terdaftar / Log Server';
+  const clean = normalizePhone(phone);
+  if (clean.length < 6) return 'Nomor Terdaftar';
   return `${clean.slice(0, 4)}****${clean.slice(-3)}`;
 };
 
-const dispatchOtpNotification = async (user, otpCode) => {
-  const phone = String(user.no_handphone || '').trim();
-  const waGatewayUrl = String(process.env.WA_GATEWAY_URL || '').trim();
-  const waGatewayToken = String(process.env.WA_GATEWAY_TOKEN || '').trim();
+const dispatchOtpNotification = async (user, otpCode, purpose = 'LOGIN') => {
+  const phone = normalizePhone(user.no_handphone);
+  const waGatewayUrl = String(process.env.WA_GATEWAY_URL || 'https://api.fonnte.com/send').trim();
+  const waToken = String(process.env.FONNTE_TOKEN || process.env.WA_GATEWAY_TOKEN || '').trim();
 
   console.log(
-    `[Oultra29][MFA] Kode OTP Login SIPeKaK untuk ${user.nama_lengkap} (NIP: ${user.nip}): ${otpCode} (Berlaku 5 menit)`
+    `[Oultra29][MFA][${purpose}] Kode OTP untuk ${user.nama_lengkap} (NIP: ${user.nip}): ${otpCode} -> Target: ${phone || 'KOSONG'}`
   );
 
-  if (waGatewayUrl && phone) {
-    try {
-      await fetch(waGatewayUrl, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(waGatewayToken ? { Authorization: `Bearer ${waGatewayToken}` } : {}),
-        },
-        body: JSON.stringify({
-          target: phone,
-          phone,
-          message: `*SIPeKaK Bidang SDA DPUPR Karimun*\nKode Verifikasi (OTP) login Anda: *${otpCode}*\nBerlaku 5 menit. Jangan berikan kode ini kepada siapa pun.`,
-        }),
-      });
-    } catch (err) {
-      console.warn('[Oultra29][MFA] Gagal mengirim OTP ke WA Gateway:', err.message);
-    }
+  if (!waToken || !phone) {
+    console.warn('[Oultra29][MFA] FONNTE_TOKEN atau no_handphone kosong, OTP tidak dikirim ke WA.');
+    return { sent: false, reason: 'Konfigurasi token Fonnte atau nomor tujuan belum tersedia' };
+  }
+
+  const label = purpose === 'ACTIVATE' ? 'Aktivasi Akun / Atur Kata Sandi' : 'Login Sistem';
+  const messageText = `*SIPeKaK Bidang SDA DPUPR Karimun*\nKode Verifikasi (OTP) ${label} Anda: *${otpCode}*\nBerlaku 5 menit. Jangan berikan kode ini kepada siapa pun.`;
+
+  try {
+    const isFonnte = waGatewayUrl.includes('fonnte.com');
+    const response = await fetch(waGatewayUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: isFonnte ? waToken : `Bearer ${waToken}`,
+      },
+      body: JSON.stringify({
+        target: phone,
+        message: messageText,
+        countryCode: '62',
+      }),
+    });
+
+    const result = await response.json().catch(() => ({}));
+    console.log('[Oultra29][MFA] Respons Fonnte:', JSON.stringify(result));
+    return { sent: Boolean(result.status ?? response.ok), detail: result };
+  } catch (err) {
+    console.warn('[Oultra29][MFA] Gagal mengirim OTP ke Fonnte:', err.message);
+    return { sent: false, reason: err.message };
   }
 };
 
-const createMfaChallenge = async (user, tier) => {
+const createMfaChallenge = async (user, tier, purpose = 'LOGIN') => {
   const challengeId = crypto.randomUUID();
   const otpCode = String(crypto.randomInt(100000, 999999));
 
@@ -69,30 +85,36 @@ const createMfaChallenge = async (user, tier) => {
     userId: user.id,
     nip: user.nip,
     tier,
+    purpose,
     otpCode,
     attempts: 0,
     expiresAt: Date.now() + OTP_TTL_MS,
   });
 
-  await dispatchOtpNotification(user, otpCode);
+  const waResult = await dispatchOtpNotification(user, otpCode, purpose);
 
   return {
     mfa_required: true,
     challenge_id: challengeId,
     destination: maskPhone(user.no_handphone),
     expires_in_seconds: 300,
+    wa_sent: waResult.sent,
   };
 };
 
-const verifyMfaChallenge = (challengeId, inputOtp) => {
+const verifyMfaChallenge = (challengeId, inputOtp, expectedPurpose = null) => {
   const entry = pendingChallenges.get(String(challengeId || '').trim());
   if (!entry) {
-    return { valid: false, message: 'Sesi verifikasi OTP tidak ditemukan atau sudah kedaluwarsa. Silakan login ulang.' };
+    return { valid: false, message: 'Sesi verifikasi OTP tidak ditemukan atau sudah kedaluwarsa. Silakan ulangi proses.' };
+  }
+
+  if (expectedPurpose && entry.purpose !== expectedPurpose) {
+    return { valid: false, message: 'Jenis sesi OTP tidak sesuai.' };
   }
 
   if (Date.now() > entry.expiresAt) {
     pendingChallenges.delete(challengeId);
-    return { valid: false, message: 'Kode OTP telah kedaluwarsa (melebihi 5 menit). Silakan login ulang.' };
+    return { valid: false, message: 'Kode OTP telah kedaluwarsa (melebihi 5 menit). Silakan minta kode baru.' };
   }
 
   const cleanOtp = String(inputOtp || '').trim();
@@ -100,7 +122,7 @@ const verifyMfaChallenge = (challengeId, inputOtp) => {
     entry.attempts += 1;
     if (entry.attempts >= MAX_OTP_ATTEMPTS) {
       pendingChallenges.delete(challengeId);
-      return { valid: false, message: 'Terlalu banyak percobaan OTP salah (3x). Silakan login kembali.' };
+      return { valid: false, message: 'Terlalu banyak percobaan OTP salah (3x). Silakan minta kode baru.' };
     }
     pendingChallenges.set(challengeId, entry);
     return {
@@ -110,7 +132,7 @@ const verifyMfaChallenge = (challengeId, inputOtp) => {
   }
 
   pendingChallenges.delete(challengeId);
-  return { valid: true, userId: entry.userId, tier: entry.tier };
+  return { valid: true, userId: entry.userId, nip: entry.nip, tier: entry.tier };
 };
 
 module.exports = {
@@ -118,4 +140,3 @@ module.exports = {
   createMfaChallenge,
   verifyMfaChallenge,
 };
-

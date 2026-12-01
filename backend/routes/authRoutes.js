@@ -1,6 +1,6 @@
 /**
- * Routes Auth - SIPeKaK SDA DPUPR Karimun
- * Developer ID / Signature: Oultra29
+- Routes Auth & SDA Squad Activation - SIPeKaK SDA DPUPR Karimun
+- Developer ID / Signature: Oultra29
  */
 const express = require('express');
 const router = express.Router();
@@ -10,6 +10,8 @@ const { uploadProfilePhoto } = require('../middleware/uploadMiddleware');
 const {
   login,
   verifyOtp,
+  requestActivationOtp,
+  completeActivation,
   logout,
   register,
   updatePhoto,
@@ -19,6 +21,8 @@ const {
 
 router.post('/login', login);
 router.post('/verify-otp', verifyOtp);
+router.post('/request-activation-otp', requestActivationOtp);
+router.post('/complete-activation', completeActivation);
 router.post('/logout', verifyToken, logout);
 router.post('/register', verifyToken, authorizeWriteTiers('ADMIN_KPA'), register);
 
@@ -29,6 +33,3 @@ router.put('/change-password', verifyToken, changePassword);
 router.post('/change-password', verifyToken, changePassword);
 
 module.exports = router;
-
-
-

@@ -115,10 +115,7 @@ const handleSubmit = async () => {
     return;
   }
 
-  if (!isEditMode.value && !form.password.trim()) {
-    errorMessage.value = "Password akun login wajib diisi.";
-    return;
-  }
+  
 
   const payload = {
     nama_lengkap: form.nama_lengkap.trim(),
@@ -440,19 +437,19 @@ onMounted(() => {
                 class="block text-xs font-extrabold uppercase tracking-wider text-teal-900"
               >
                 Password Akun Login
-                <span v-if="!isEditMode" class="text-rose-600">*</span>
+                <span class="text-[11px] font-semibold text-teal-600">(Opsional - Aktivasi Mandiri via OTP WA)</span>
               </label>
               <div class="relative">
                 <input
                   id="password"
                   v-model="form.password"
                   :type="showPassword ? 'text' : 'password'"
-                  :required="!isEditMode"
+                  
                   autocomplete="new-password"
                   :placeholder="
                     isEditMode
                       ? 'Kosongkan jika tidak ingin mengubah password...'
-                      : 'Masukkan password untuk login personil (wajib diisi)...'
+                      : 'Kosongkan agar pegawai membuat password sendiri via OTP WhatsApp...'
                   "
                   class="w-full px-4 py-2.5 pr-24 rounded-xl bg-white border border-cyan-200 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 text-sm font-semibold text-teal-950 placeholder-teal-600/45 focus:outline-none transition"
                 />
@@ -503,5 +500,6 @@ onMounted(() => {
     </div>
   </div>
 </template>
+
 
 

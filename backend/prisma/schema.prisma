@@ -22,7 +22,8 @@ model user {
   jabatan_kegiatan   String?
   no_handphone       String?
   photo              String?
-  password           String
+  password           String?
+  is_activated       Boolean         @default(true)
   createdAt          DateTime        @default(now())
   updatedAt          DateTime        @updatedAt
   sipd_sync_logs     sipd_sync_log[]
