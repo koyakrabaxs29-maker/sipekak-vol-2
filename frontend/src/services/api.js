@@ -5,6 +5,7 @@
 import axios from 'axios';
 
 const api = axios.create({
+  withCredentials: true,
   baseURL: (import.meta.env.VITE_API_URL ? import.meta.env.VITE_API_URL.replace(/\/+$/, '') + '/api' : '/api'),
   headers: {
     'Content-Type': 'application/json',
@@ -63,6 +64,7 @@ const triggerAutoLogout = () => {
 
   fetch('https://sipekak-vol-2.vercel.app/api/auth/logout', {
     method: 'POST',
+    credentials: 'include',
     headers: { Authorization: `Bearer ${token}` },
   }).catch(() => {});
 
@@ -88,5 +90,6 @@ if (typeof window !== 'undefined') {
 }
 
 export default api;
+
 
 

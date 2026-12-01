@@ -10,6 +10,7 @@ try {
   bcrypt = require('bcryptjs');
 }
 const jwt = require('jsonwebtoken');
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const {
@@ -47,9 +48,31 @@ const formatUserResponse = (user) => {
   };
 };
 
-const issueSessionToken = (user, userData) => {
-  return jwt.sign(
+const setSessionCookie = (res, token) => {
+  if (!res || typeof res.cookie !== 'function') return;
+  res.cookie('sipekak_session', token, {
+    httpOnly: true,
+    secure: true,
+    sameSite: 'none',
+    path: '/',
+    maxAge: 8 * 60 * 60 * 1000, // Absolute timeout 8 jam
+  });
+};
+
+const clearSessionCookie = (res) => {
+  if (!res || typeof res.clearCookie !== 'function') return;
+  res.clearCookie('sipekak_session', {
+    httpOnly: true,
+    secure: true,
+    sameSite: 'none',
+    path: '/',
+  });
+};
+
+const issueSessionToken = (user, userData, res = null) => {
+  const token = jwt.sign(
     {
+      jti: crypto.randomBytes(16).toString('hex'),
       id: user.id,
       nip: user.nip,
       nama_lengkap: user.nama_lengkap,
@@ -59,8 +82,10 @@ const issueSessionToken = (user, userData) => {
       role_tier: userData.role_tier,
     },
     JWT_SECRET,
-    { expiresIn: '24h' }
+    { expiresIn: '8h' }
   );
+  if (res) setSessionCookie(res, token);
+  return token;
 };
 
 const removeOldPhotoFile = (oldPhotoUrl) => {
@@ -131,7 +156,7 @@ const login = async (req, res) => {
       });
     }
 
-    const token = issueSessionToken(user, userData);
+    const token = issueSessionToken(user, userData, res);
     return res.status(200).json({ success: true, message: 'Login berhasil!', token, data: userData });
   } catch (err) {
     console.error('[Oultra29] ERROR LOGIN EXCEPTION:', err.message);
@@ -165,7 +190,7 @@ const verifyOtp = async (req, res) => {
     }
 
     const userData = formatUserResponse(user);
-    const token = issueSessionToken(user, userData);
+    const token = issueSessionToken(user, userData, res);
     return res.status(200).json({
       success: true,
       message: 'Verifikasi Authenticator berhasil!',
@@ -257,7 +282,7 @@ const completeActivation = async (req, res) => {
     });
 
     const userData = formatUserResponse(updatedUser);
-    const token = issueSessionToken(updatedUser, userData);
+    const token = issueSessionToken(updatedUser, userData, res);
 
     return res.status(200).json({
       success: true,
@@ -381,6 +406,7 @@ const changePassword = async (req, res) => {
     const hashed = await bcrypt.hash(baru, 10);
     await prisma.user.update({ where: { id: userId }, data: { password: hashed, is_activated: true } });
     if (req.token) revokeToken(req.token, req.user?.exp);
+    clearSessionCookie(res);
 
     return res.status(200).json({ success: true, message: 'Kata sandi berhasil diperbarui! Silakan login ulang.' });
   } catch (err) {
@@ -392,6 +418,7 @@ const changePassword = async (req, res) => {
 const logout = async (req, res) => {
   try {
     if (req.token) revokeToken(req.token, req.user?.exp);
+    clearSessionCookie(res);
     return res.status(200).json({ success: true, message: 'Logout berhasil. Sesi Anda telah diamankan.' });
   } catch (err) {
     return res.status(500).json({ success: false, message: 'Gagal memproses logout: ' + err.message });
@@ -409,3 +436,4 @@ module.exports = {
   updateProfile,
   changePassword,
 };
+
