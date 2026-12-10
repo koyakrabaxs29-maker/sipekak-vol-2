@@ -1,60 +1,62 @@
 /**
- * Prisma Seed - Data Master Pegawai DPUPR Kab. Karimun (WhatsApp Integrated)
- * Developer ID / Signature: Oultra29
+- Prisma Seed - Data Master Personil SDA Squad DPUPR Kab. Karimun
+- Developer ID / Signature: Oultra29
  */
+require('dotenv').config();
 const { PrismaClient } = require('@prisma/client');
 const prisma = new PrismaClient();
-const bcrypt = require('bcrypt');
+let bcrypt;
+try {
+  bcrypt = require('bcrypt');
+} catch {
+  bcrypt = require('bcryptjs');
+}
 
 async function main() {
-  console.log('[Oultra29] Memulai seeding data master pegawai & nomor WhatsApp...');
+  console.log('[Oultra29] Memulai seeding data personil SDA Squad ke Neon PostgreSQL...');
 
-  // Daftar pegawai dengan nomor HP format internasional WhatsApp (62...)
   const daftarPegawai = [
     {
       nip: '197211072006041011',
-      name: 'Mohamad Almansa Fitra., S.T., M.M.',
-      phone: '62811695409',
-      role: 'KPA',
-    },
-    {
-      nip: '198509212010011005',
-      name: 'Budi Santoso, S.T.',
-      phone: '6281270002222',
-      role: 'pptk',
+      nama_lengkap: 'Mohamad Almansa Fitra, S.T., M.M.',
+      jabatan_struktural: 'Kepala Bidang Sumber Daya Air',
+      jabatan_kegiatan: 'Kuasa Pengguna Anggaran (KPA)',
+      no_handphone: '62811695409',
     },
     {
       nip: '198007292007011008',
-      name: 'Heri Oultrasari',
-      phone: '6282172187633',
-      role: 'Operator',
+      nama_lengkap: 'Heri Oultrasari',
+      jabatan_struktural: 'Pengelola Teknis Kegiatan',
+      jabatan_kegiatan: 'Administrator Sistem',
+      no_handphone: '6282172187633',
     },
   ];
 
   for (const pegawai of daftarPegawai) {
-    const defaultPassword = await bcrypt.hash('pudrkarimun2026', 10);
+    const defaultPassword = await bcrypt.hash('Karimun2026!', 10);
 
-    const upsertPegawai = await prisma.user.upsert({
+    const saved = await prisma.user.upsert({
       where: { nip: pegawai.nip },
       update: {
-        name: pegawai.name,
-        phone: pegawai.phone,
-        role: pegawai.role,
+        nama_lengkap: pegawai.nama_lengkap,
+        jabatan_struktural: pegawai.jabatan_struktural,
+        jabatan_kegiatan: pegawai.jabatan_kegiatan,
+        no_handphone: pegawai.no_handphone,
       },
       create: {
         nip: pegawai.nip,
-        name: pegawai.name,
-        phone: pegawai.phone,
+        nama_lengkap: pegawai.nama_lengkap,
+        jabatan_struktural: pegawai.jabatan_struktural,
+        jabatan_kegiatan: pegawai.jabatan_kegiatan,
+        no_handphone: pegawai.no_handphone,
         password: defaultPassword,
-        role: pegawai.role,
-        isVerified: true,
       },
     });
 
-    console.log(`[Oultra29] Terdaftar: ${upsertPegawai.name} | WA: wa.me/${upsertPegawai.phone}`);
+    console.log(`[Oultra29] Tersimpan: ${saved.nama_lengkap} (${saved.nip})`);
   }
 
-  console.log('[Oultra29] Seeding data pegawai WhatsApp selesai!');
+  console.log('[Oultra29] Seeding data personil SDA Squad selesai!');
 }
 
 main()

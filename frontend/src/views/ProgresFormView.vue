@@ -18,6 +18,7 @@ const saving = ref(false);
 const successMessage = ref("");
 const errorMessage = ref("");
 const daftarKegiatan = ref([]);
+const tahunAktif = new Date().getFullYear();
 
 const form = ref({
   kegiatan_id: "",
@@ -40,21 +41,26 @@ const nilaiDeviasi = computed(() => {
   return Number((realisasi - targetRencanaFisik.value).toFixed(1));
 });
 
+const buildAuthHeaders = () => {
+  const token = localStorage.getItem("token");
+  return {
+    "X-Developer": "Oultra29",
+    "x-developer-id": "Oultra29",
+    ...(token ? { Authorization: `Bearer ${token}` } : {})
+  };
+};
+
 const fetchDaftarKegiatan = async () => {
   try {
-    const headers = {
-      "X-Developer": "Oultra29",
-      ...(localStorage.getItem("token")
-        ? { Authorization: `Bearer ${localStorage.getItem("token")}` }
-        : {})
-    };
-    // Ambil seluruh paket aktif dari 3 kategori menu Kegiatan (Perencanaan, Pengawasan, Konstruksi) + DPA aktif
+    const headers = buildAuthHeaders();
+    const fetchOpts = { headers, credentials: "include" };
+
     const [resPerencanaan, resPengawasan, resKonstruksi, resDpa] =
       await Promise.all([
-        fetch("https://sipekak-vol-2.vercel.app/api/kegiatan?kategori=perencanaan", { headers }).then((r) => r.json()).catch(() => ({ data: [] })),
-        fetch("https://sipekak-vol-2.vercel.app/api/kegiatan?kategori=pengawasan", { headers }).then((r) => r.json()).catch(() => ({ data: [] })),
-        fetch("https://sipekak-vol-2.vercel.app/api/kegiatan?kategori=konstruksi", { headers }).then((r) => r.json()).catch(() => ({ data: [] })),
-        fetch("https://sipekak-vol-2.vercel.app/api/sipd-dpa", { headers }).then((r) => r.json()).catch(() => ({ data: [] }))
+        fetch("/api/kegiatan?kategori=perencanaan", fetchOpts).then((r) => r.json()).catch(() => ({ data: [] })),
+        fetch("/api/kegiatan?kategori=pengawasan", fetchOpts).then((r) => r.json()).catch(() => ({ data: [] })),
+        fetch("/api/kegiatan?kategori=konstruksi", fetchOpts).then((r) => r.json()).catch(() => ({ data: [] })),
+        fetch("/api/sipd/dpa", fetchOpts).then((r) => r.json()).catch(() => ({ data: [] }))
       ]);
 
     const listDpa = Array.isArray(resDpa?.data)
@@ -65,25 +71,23 @@ const fetchDaftarKegiatan = async () => {
     const activeDpaIds = new Set(listDpa.map((d) => String(d.id)));
 
     const gabungan = [
-      ...(resPerencanaan?.data || []),
-      ...(resPengawasan?.data || []),
-      ...(resKonstruksi?.data || [])
+      ...(Array.isArray(resPerencanaan?.data) ? resPerencanaan.data : []),
+      ...(Array.isArray(resPengawasan?.data) ? resPengawasan.data : []),
+      ...(Array.isArray(resKonstruksi?.data) ? resKonstruksi.data : [])
     ];
 
-    // Hanya tampilkan paket aktif tahun berjalan yang masih terdaftar di DPA-RKA & tidak duplikat
     const seenIds = new Set();
-    daftarKegiatan.value = gabungan.filter((item) => {
+    const filtered = gabungan.filter((item) => {
       if (!item || seenIds.has(String(item.id))) return false;
       seenIds.add(String(item.id));
 
-      const tahunItem = Number(item.tahun_anggaran || tahunAktif);
-      if (tahunItem !== tahunAktif) return false;
-
-      if (activeDpaIds.size > 0) {
-        return item.sipd_dpa_id && activeDpaIds.has(String(item.sipd_dpa_id));
+      if (activeDpaIds.size > 0 && item.sipd_dpa_id) {
+        return activeDpaIds.has(String(item.sipd_dpa_id));
       }
-      return Boolean(item.sipd_dpa_id && item.sipd_dpa);
+      return true;
     });
+
+    daftarKegiatan.value = filtered.length > 0 ? filtered : gabungan;
   } catch (err) {
     console.error("[Oultra29] Fetch Kegiatan Terintegrasi DPA Error:", err);
   }
@@ -116,19 +120,22 @@ const handleSimpan = async () => {
       ...form.value,
       minggu_ke: Number(form.value.minggu_ke || 1),
       realisasi_fisik: Number(form.value.realisasi_fisik || 0),
+      target_rencana: targetRencanaFisik.value,
+      deviasi: nilaiDeviasi.value,
       developer_id: "Oultra29"
     };
 
     const response = await fetch(url, {
       method,
+      credentials: "include",
       headers: {
         "Content-Type": "application/json",
-        "X-Developer": "Oultra29", ...(localStorage.getItem("token") ? { Authorization: `Bearer ${localStorage.getItem("token")}` } : {})
+        ...buildAuthHeaders()
       },
       body: JSON.stringify(payload)
     });
 
-    const result = await response.json();
+    const result = await response.json().catch(() => ({}));
     if (result?.success || response.ok) {
       successMessage.value = "Laporan progres berhasil disimpan!";
       setTimeout(() => {
@@ -151,8 +158,9 @@ onMounted(async () => {
   if (id) {
     isEditMode.value = true;
     try {
-      const res = await fetch(`https://sipekak-vol-2.vercel.app/api/progres/${id}`, {
-        headers: { "X-Developer": "Oultra29", ...(localStorage.getItem("token") ? { Authorization: `Bearer ${localStorage.getItem("token")}` } : {}) }
+      const res = await fetch(`/api/progres/${id}`, {
+        credentials: "include",
+        headers: buildAuthHeaders()
       });
       const json = await res.json();
       const data = json?.data || json;
@@ -233,6 +241,3 @@ onMounted(async () => {
     </div>
   </div>
 </template>
-
-
-
