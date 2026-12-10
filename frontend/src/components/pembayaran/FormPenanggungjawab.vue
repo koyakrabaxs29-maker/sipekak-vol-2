@@ -17,9 +17,7 @@ defineEmits(['pilih-pakpa', 'pilih-ppk', 'pilih-pptk', 'pilih-bendahara', 'pilih
       <h3 class="text-xs sm:text-sm font-medium text-teal-950 uppercase tracking-wide">
         I. Data Penanggungjawab Kegiatan
       </h3>
-      <span class="text-[10.5px] text-cyan-800 font-normal bg-cyan-50 px-2.5 py-0.5 rounded-full border border-cyan-200">
-        Pilih nama dari dropdown untuk mengisi Nama &amp; NIP otomatis
-      </span>
+      
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">

@@ -49,9 +49,7 @@ watch(
       <h3 class="text-xs sm:text-sm font-medium text-teal-950 uppercase tracking-wide">
         III. Data Kegiatan, Sub Kegiatan &amp; Pekerjaan
       </h3>
-      <span class="text-[10.5px] font-normal text-cyan-800 bg-cyan-50 border border-cyan-200 px-2.5 py-0.5 rounded-full">
-        Otomatis dari Paket Kegiatan &amp; DPA SIPD
-      </span>
+      
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
