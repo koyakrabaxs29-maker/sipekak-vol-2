@@ -97,9 +97,7 @@ onMounted(() => {
               Rekap Pekerjaan yang Sudah Dibayar
             </h3>
           </div>
-          <p class="text-xs text-teal-700/85 font-medium">
-            Judul pekerjaan otomatis masuk ke Dashboard setelah transaksi pembayaran tercatat di menu Pembayaran.
-          </p>
+
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
