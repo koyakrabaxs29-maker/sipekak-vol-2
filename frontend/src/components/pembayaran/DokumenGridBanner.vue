@@ -64,30 +64,12 @@ const isAktif = (doc, activeId) => {
         >
           Kondisional
         </span>
-        <span
-          v-else-if="isAktif(doc, activeDocId)"
-          class="w-1.5 h-1.5 rounded-full bg-amber-400 shadow-[0_0_6px_rgba(251,191,36,0.8)] shrink-0"
-        ></span>
+        
       </div>
 
       <div class="w-full min-w-0">
-        <div
-          :class="[
-            'text-[10px] font-medium leading-tight truncate',
-            isAktif(doc, activeDocId) ? 'text-teal-950' : 'text-white',
-          ]"
-        >
-          {{ doc.title || doc.nama || doc.id }}
-        </div>
-        <div
-          v-if="doc.description"
-          :class="[
-            'text-[8.5px] leading-tight truncate font-medium mt-[1px]',
-            isAktif(doc, activeDocId) ? 'text-teal-700/85' : 'text-cyan-100/80',
-          ]"
-        >
-          {{ doc.description }}
-        </div>
+        
+        
       </div>
     </button>
   </div>

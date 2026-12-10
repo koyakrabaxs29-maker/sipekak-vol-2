@@ -133,13 +133,13 @@ const totalAngsuranSebelumnya = computed(() =>
     <!-- PARAGRAF PEMBUKA -->
     <p class="mb-1.5 text-justify">
       Pada hari ini
-      <span class="font-normal">{{ d.hari_bakp || parsedTanggalBakp?.hari || ".........." }}</span>,
+      ,
       tanggal
-      <span class="font-normal">{{ d.tanggal_bakp_terbilang || parsedTanggalBakp?.tanggal || "...................." }}</span>
+      
       Bulan
-      <span class="font-normal">{{ d.bulan_bakp_terbilang || parsedTanggalBakp?.bulan || "................" }}</span>,
+      ,
       Tahun
-      <span class="font-normal">{{ d.tahun_bakp_terbilang || parsedTanggalBakp?.tahun || "........................" }}</span>,
+      ,
       yang bertanda tangan di bawah ini:
     </p>
 
@@ -163,7 +163,7 @@ const totalAngsuranSebelumnya = computed(() =>
           <td class="align-top">Berdasarkan</td>
           <td class="align-top">:</td>
           <td>
-            <div>{{ d.pemberi_tugas_ppk || "Surat Keputusan Kepala Dinas Pekerjaan Umum dan Penataan Ruang" }}</div>
+            
             <div v-if="d.sk_ppk">Nomor {{ d.sk_ppk }}</div>
           </td>
         </tr>
@@ -190,8 +190,8 @@ const totalAngsuranSebelumnya = computed(() =>
           <td class="align-top">Jabatan</td>
           <td class="align-top">:</td>
           <td>
-            <span>{{ d.jabatan_penyedia || d.jabatan_direktur || "Direktur" }}</span>
-            <span class="ml-5 uppercase font-normal">{{ d.nama_perusahaan || "-" }}</span>
+            
+            
           </td>
         </tr>
         <tr>
@@ -203,7 +203,7 @@ const totalAngsuranSebelumnya = computed(() =>
               {{ d.dasar_perusahaan || "Akta Pendirian" }}
               {{ d.nama_notaris ? `Notaris ${d.nama_notaris}` : "" }}
             </div>
-            <div v-if="d.nomor_tanggal_akta">{{ d.nomor_tanggal_akta }}</div>
+            
           </td>
         </tr>
         <tr>
@@ -240,16 +240,16 @@ const totalAngsuranSebelumnya = computed(() =>
               <td class="py-0.5 align-top">Berdasarkan SPK/SP No</td>
               <td class="py-0.5 align-top">:</td>
               <td class="py-0.5">
-                <span>{{ d.nomor_spk || d.nomor_kontrak || "-" }}</span>
+                
                 <span class="ml-6">Tanggal</span>
-                <span class="ml-2">{{ formatDateLong(d.tanggal_spk || d.tanggal_kontrak) }}</span>
+                
               </td>
             </tr>
             <tr>
               <td class="py-0.5 align-top">Addendum Kontrak No</td>
               <td class="py-0.5 align-top">:</td>
               <td class="py-0.5">
-                <span>{{ d.nomor_addendum || "-" }}</span>
+                
                 <span v-if="d.tanggal_addendum" class="ml-6">Tanggal {{ formatDateLong(d.tanggal_addendum) }}</span>
               </td>
             </tr>
@@ -284,7 +284,7 @@ const totalAngsuranSebelumnya = computed(() =>
         Berdasarkan Surat Perintah Kerja tersebut maka Pihak Kedua berhak menerima sejumlah {{ persen }}% dari
         harga borongan yaitu sebesar Rp. {{ formatAngka(nilaiKontrak) }},- &times; {{ persen }}% =
         <span class="font-normal tabular-nums">Rp. {{ formatAngka(nilaiBayar) }},-</span>
-        (<span class="italic">{{ terbilangBayar }}</span>).
+        ().
       </div>
     </div>
 
@@ -327,7 +327,7 @@ const totalAngsuranSebelumnya = computed(() =>
         </div>
         <div class="mt-0.5">
           <span>Terbilang :</span>
-          <span class="ml-2 italic font-normal">{{ terbilangBayar }}</span>
+          
         </div>
       </div>
     </div>
@@ -343,17 +343,17 @@ const totalAngsuranSebelumnya = computed(() =>
     <div class="grid grid-cols-2 gap-8 text-center leading-[1.25] mt-8 break-inside-avoid">
       <div>
         <div>PIHAK KEDUA</div>
-        <div class="uppercase font-normal">{{ d.nama_perusahaan || "-" }}</div>
-        <div class="h-14"></div>
-        <div class="font-normal underline uppercase">{{ d.nama_direktur || d.direktur_perusahaan || "-" }}</div>
-        <div>{{ d.jabatan_penyedia || d.jabatan_direktur || "Direktur" }}</div>
+        
+        
+        
+        
       </div>
 
       <div>
         <div>PIHAK PERTAMA</div>
         <div class="uppercase font-normal">PEJABAT PEMBUAT KOMITMEN</div>
-        <div class="h-14"></div>
-        <div class="font-normal underline uppercase">{{ d.nama_ppk || d.ppk_nama || "-" }}</div>
+        
+        
         <div>NIP. {{ d.nip_ppk || d.ppk_nip || "-" }}</div>
       </div>
     </div>

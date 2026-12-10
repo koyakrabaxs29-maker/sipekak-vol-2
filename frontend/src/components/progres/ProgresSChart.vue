@@ -45,16 +45,12 @@ defineProps({
   >
     <div class="flex flex-wrap justify-between items-center gap-2 mb-4 pb-3 border-b border-cyan-100">
       <div class="flex items-center space-x-2.5">
-        <span class="w-2.5 h-2.5 rounded-full bg-teal-500 inline-block"></span>
+        
         <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-teal-950">
           Grafik Realisasi &amp; Persentase Serapan Keuangan (%)
         </h3>
       </div>
-      <span
-        class="text-[11px] font-bold text-cyan-800 bg-cyan-50 px-3 py-1 rounded-full border border-cyan-200"
-      >
-        Sumber Otomatis Pembayaran &bull; DPUPR Karimun
-      </span>
+      
     </div>
     <div class="h-72 w-full">
       <Bar :data="chartData" :options="chartOptions" />

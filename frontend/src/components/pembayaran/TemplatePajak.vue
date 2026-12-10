@@ -94,8 +94,8 @@ const terbilangPungutan = computed(() =>
           <td class="w-40 py-0.5 align-top">Atas nama PKP / NPWP</td>
           <td class="w-3 py-0.5 align-top">:</td>
           <td class="py-0.5">
-            <div class="uppercase font-normal">{{ d.nama_perusahaan || "-" }}</div>
-            <div>{{ d.npwp || "-" }}</div>
+            
+            
           </td>
         </tr>
         <tr>
@@ -107,8 +107,8 @@ const terbilangPungutan = computed(() =>
           <td class="pt-2 pb-0.5 align-top">Tgl dan No. Kontrak/SPK</td>
           <td class="pt-2 pb-0.5 align-top">:</td>
           <td class="pt-2 pb-0.5">
-            <span>{{ formatDateLong(d.tanggal_spk || d.tanggal_kontrak) }}</span>
-            <span class="ml-10">{{ d.nomor_spk || d.nomor_kontrak || "-" }}</span>
+            
+            
           </td>
         </tr>
       </tbody>
@@ -212,7 +212,7 @@ const terbilangPungutan = computed(() =>
     <!-- TERBILANG -->
     <div class="mb-5">
       <span class="font-normal">Terbilang :</span>
-      <span class="ml-2 italic">{{ terbilangPungutan }}</span>
+      
     </div>
 
     <!-- TANDA TANGAN -->
@@ -223,16 +223,16 @@ const terbilangPungutan = computed(() =>
         <div>Bidang Sumber Daya Air Dinas Pekerjaan Umum</div>
         <div>Dan Penataan Ruang Kab. Karimun Selaku Atasan Langsung</div>
         <div>Bendahara Pengeluaran Pembantu</div>
-        <div class="h-14"></div>
-        <div class="font-normal underline uppercase">{{ d.nama_pa_kpa || d.nama_ppk || "-" }}</div>
+        
+        
         <div>NIP. {{ d.nip_pa_kpa || d.nip_ppk || "-" }}</div>
       </div>
 
       <div>
-        <div class="h-4"></div>
+        
         <div>Bendahara Pengeluaran Pembantu</div>
-        <div class="h-[68px]"></div>
-        <div class="font-normal underline uppercase">{{ d.nama_bendahara || "-" }}</div>
+        
+        
         <div>NIP. {{ d.nip_bendahara || "-" }}</div>
       </div>
     </div>

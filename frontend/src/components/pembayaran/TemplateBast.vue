@@ -111,7 +111,7 @@ const terbilangKontrak = computed(() =>
             <td class="align-top">Berdasarkan</td>
             <td class="align-top">:</td>
             <td>
-              <div>{{ d.pemberi_tugas_ppk || "Surat Keputusan Kepala Dinas Pekerjaan Umum dan Penataan Ruang" }}</div>
+              
               <div v-if="d.sk_ppk">Nomor {{ d.sk_ppk }}</div>
             </td>
           </tr>
@@ -138,8 +138,8 @@ const terbilangKontrak = computed(() =>
             <td class="align-top">Jabatan</td>
             <td class="align-top">:</td>
             <td>
-              <span>{{ d.jabatan_penyedia || d.jabatan_direktur || "Direktur" }}</span>
-              <span class="ml-4 uppercase font-normal">{{ d.nama_perusahaan || "-" }}</span>
+              
+              
             </td>
           </tr>
           <tr>
@@ -151,7 +151,7 @@ const terbilangKontrak = computed(() =>
                 {{ d.dasar_perusahaan || "Akta Pendirian" }}
                 {{ d.nama_notaris ? `Notaris ${d.nama_notaris}` : "" }}
               </div>
-              <div v-if="d.nomor_tanggal_akta">{{ d.nomor_tanggal_akta }}</div>
+              
             </td>
           </tr>
           <tr>
@@ -166,8 +166,8 @@ const terbilangKontrak = computed(() =>
       <!-- REFERENSI BAKP -->
       <p class="mb-2.5 text-justify pl-5">
         Berdasarkan Berita Acara Kemajuan Pekerjaan Nomor:
-        <span class="font-normal">{{ d.nomor_bakp || "........................................" }}</span>
-        tanggal : <span class="font-normal">{{ formatDateLong(d.tanggal_bakp) }}</span>
+        
+        tanggal : 
         dengan ini menyatakan telah mengadakan Serah Terima I (Pertama) pekerjaan sebagai berikut:
       </p>
 
@@ -194,9 +194,9 @@ const terbilangKontrak = computed(() =>
                   <td class="py-0.5 align-top">Berdasarkan SPK No</td>
                   <td class="py-0.5 align-top">:</td>
                   <td class="py-0.5">
-                    <span>{{ d.nomor_spk || d.nomor_kontrak || "-" }}</span>
+                    
                     <span class="ml-6">Tanggal :</span>
-                    <span class="ml-2">{{ formatDateLong(d.tanggal_spk || d.tanggal_kontrak) }}</span>
+                    
                   </td>
                 </tr>
                 <tr>
@@ -204,7 +204,7 @@ const terbilangKontrak = computed(() =>
                   <td class="py-0.5 align-top">:</td>
                   <td class="py-0.5">
                     <span class="font-normal">Rp {{ formatAngka(nilaiKontrak) }}</span>
-                    <span class="italic ml-2">{{ terbilangKontrak }}</span>
+                    
                   </td>
                 </tr>
                 <tr>
@@ -243,17 +243,17 @@ const terbilangKontrak = computed(() =>
       <div>
         <div>PIHAK PERTAMA</div>
         <div class="uppercase font-normal">PEJABAT PEMBUAT KOMITMEN</div>
-        <div class="h-14"></div>
-        <div class="font-normal underline uppercase">{{ d.nama_ppk || d.ppk_nama || "-" }}</div>
+        
+        
         <div>Nip. {{ d.nip_ppk || d.ppk_nip || "-" }}</div>
       </div>
 
       <div>
         <div>PIHAK KEDUA</div>
-        <div class="uppercase font-normal">{{ d.nama_perusahaan || "" }}</div>
-        <div class="h-14"></div>
-        <div class="font-normal underline uppercase">{{ d.nama_direktur || d.direktur_perusahaan || "-" }}</div>
-        <div>{{ d.jabatan_penyedia || d.jabatan_direktur || "Direktur" }}</div>
+        
+        
+        
+        
       </div>
     </div>
   </div>

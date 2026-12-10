@@ -10,12 +10,8 @@
   >
     <!-- Pendar Cahaya Aqua & Sunlit Gold -->
     <div class="absolute inset-0 pointer-events-none z-0">
-      <div
-        class="absolute -top-24 -right-16 w-80 h-80 rounded-full bg-amber-300/20 blur-3xl"
-      ></div>
-      <div
-        class="absolute -bottom-28 -left-20 w-96 h-96 rounded-full bg-emerald-300/20 blur-3xl"
-      ></div>
+      
+      
     </div>
 
     <!-- Tekstur Garis Kontur Gelombang Air Bidang SDA -->
@@ -38,9 +34,7 @@
     </svg>
 
     <!-- Pantulan Garis Cahaya Atas -->
-    <div
-      class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/75 to-transparent pointer-events-none z-20"
-    ></div>
+    
 
     <!-- 8 Grid Card -->
     <div class="sda-inner relative z-10 py-4 sm:py-5">
@@ -52,9 +46,7 @@
     </div>
 
     <!-- Garis Pemisah -->
-    <div
-      class="relative z-10 h-px w-full bg-gradient-to-r from-transparent via-white/35 to-transparent"
-    ></div>
+    
 
     <!-- Header Kontrol Preview -->
     <div class="relative z-10 bg-teal-900/25 backdrop-blur-md">

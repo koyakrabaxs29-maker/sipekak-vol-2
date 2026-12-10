@@ -143,13 +143,13 @@ const terbilangPotongan = computed(() =>
     <!-- PARAGRAF PEMBUKA -->
     <p class="mb-2 text-justify">
       Pada hari ini,
-      <span class="font-normal">{{ d.hari_bapv || parsedTanggalBapv?.hari || ".........." }}</span>
+      
       tanggal
-      <span class="font-normal">{{ d.tanggal_bapv_terbilang || parsedTanggalBapv?.tanggal || "................" }}</span>
+      
       bulan
-      <span class="font-normal">{{ d.bulan_bapv_terbilang || parsedTanggalBapv?.bulan || "................" }}</span>
+      
       tahun
-      <span class="font-normal">{{ d.tahun_bapv_terbilang || parsedTanggalBapv?.tahun || "............................" }}</span>,
+      ,
       kami yang bertanda tangan dibawah ini:
     </p>
 
@@ -173,7 +173,7 @@ const terbilangPotongan = computed(() =>
           <td class="align-top">Berdasarkan</td>
           <td class="align-top">:</td>
           <td>
-            <div>{{ d.pemberi_tugas_ppk || "Surat Keputusan Kepala Dinas Pekerjaan Umum dan Penataan Ruang" }}</div>
+            
             <div v-if="d.sk_ppk">Nomor {{ d.sk_ppk }}</div>
           </td>
         </tr>
@@ -200,8 +200,8 @@ const terbilangPotongan = computed(() =>
           <td class="align-top">Jabatan</td>
           <td class="align-top">:</td>
           <td>
-            <span>{{ d.jabatan_penyedia || d.jabatan_direktur || "Direktur" }}</span>
-            <span class="ml-4 uppercase font-normal">{{ d.nama_perusahaan || "-" }}</span>
+            
+            
           </td>
         </tr>
         <tr>
@@ -213,7 +213,7 @@ const terbilangPotongan = computed(() =>
               {{ d.dasar_perusahaan || "Akta Pendirian" }}
               {{ d.nama_notaris ? `Notaris ${d.nama_notaris}` : "" }}
             </div>
-            <div v-if="d.nomor_tanggal_akta">{{ d.nomor_tanggal_akta }}</div>
+            
           </td>
         </tr>
         <tr>
@@ -231,9 +231,9 @@ const terbilangPotongan = computed(() =>
       <div class="flex-1">
         <p class="mb-1 text-justify">
           Pihak Pertama, Pihak Kedua dan Konsultan Pengawas dengan BA No.
-          <span class="font-normal">{{ d.nomor_bakp || "........................................" }}</span>
-          tanggal <span class="font-normal">{{ formatDateLong(d.tanggal_bakp) }}</span> Pekerjaan
-          <span class="font-normal">{{ d.nama_pekerjaan || "-" }}</span>, bersama-sama mengadakan pengukuran:
+          
+          tanggal  Pekerjaan
+          , bersama-sama mengadakan pengukuran:
         </p>
 
         <table class="w-full border-collapse">
@@ -252,9 +252,9 @@ const terbilangPotongan = computed(() =>
               <td class="py-0.5 align-top">Berdasarkan SPK/SP No</td>
               <td class="py-0.5 align-top">:</td>
               <td class="py-0.5">
-                <span>{{ d.nomor_spk || d.nomor_kontrak || "-" }}</span>
+                
                 <span class="ml-6">Tanggal</span>
-                <span class="ml-3">{{ formatDateLong(d.tanggal_spk || d.tanggal_kontrak) }}</span>
+                
               </td>
             </tr>
             <tr>
@@ -277,7 +277,7 @@ const terbilangPotongan = computed(() =>
       <div class="w-4 shrink-0">2.</div>
       <div class="flex-1 text-justify">
         Berdasarkan Hasil Pengukuran di lapangan Pekerjaan
-        <span class="font-normal">{{ d.nama_pekerjaan || "-" }}</span>, sehingga Progres Pekerjaan 100% dan terdapat
+        , sehingga Progres Pekerjaan 100% dan terdapat
         kekurangan Volume yang dipotong dan dikembalikan ke Kas Daerah dengan rincian sebagai berikut:
       </div>
     </div>
@@ -332,7 +332,7 @@ const terbilangPotongan = computed(() =>
     <div class="break-inside-avoid">
       <div class="mb-2">
         <span class="font-normal">Terbilang :</span>
-        <span class="ml-2 italic font-normal">{{ terbilangPotongan }}</span>
+        
       </div>
 
       <p class="pl-5 text-justify">
@@ -343,17 +343,17 @@ const terbilangPotongan = computed(() =>
       <div class="grid grid-cols-2 gap-8 text-center mt-8 break-inside-avoid">
         <div>
           <div>PIHAK KEDUA</div>
-          <div class="uppercase font-normal">{{ d.nama_perusahaan || "-" }}</div>
-          <div class="h-14"></div>
-          <div class="font-normal underline uppercase">{{ d.nama_direktur || d.direktur_perusahaan || "-" }}</div>
-          <div>{{ d.jabatan_penyedia || d.jabatan_direktur || "Direktur" }}</div>
+          
+          
+          
+          
         </div>
 
         <div>
           <div>PIHAK PERTAMA</div>
           <div class="uppercase font-normal">PEJABAT PEMBUAT KOMITMEN</div>
-          <div class="h-14"></div>
-          <div class="font-normal underline uppercase">{{ d.nama_ppk || d.ppk_nama || "-" }}</div>
+          
+          
           <div>NIP. {{ d.nip_ppk || d.ppk_nip || "-" }}</div>
         </div>
       </div>

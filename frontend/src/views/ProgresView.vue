@@ -235,7 +235,7 @@ onMounted(() => {
         v-if="successMessage"
         class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold shadow-xs flex justify-between items-center"
       >
-        <span>{{ successMessage }}</span>
+        
         <button
           type="button"
           @click="successMessage = ''"
@@ -248,7 +248,7 @@ onMounted(() => {
         v-if="errorMessage"
         class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold shadow-xs flex justify-between items-center"
       >
-        <span>{{ errorMessage }}</span>
+        
         <button
           type="button"
           @click="errorMessage = ''"
@@ -262,15 +262,11 @@ onMounted(() => {
     <div class="sda-inner print:hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       <div class="rounded-2xl bg-white/95 border border-cyan-200/90 p-4 shadow-xs">
         <span class="text-[10px] font-extrabold uppercase tracking-wider text-teal-700">Total Pagu Terpantau</span>
-        <p class="mt-1 text-base sm:text-lg font-mono font-extrabold text-teal-950">
-          {{ formatRupiah(ringkasanKeuangan.totalPagu) }}
-        </p>
+        
       </div>
       <div class="rounded-2xl bg-white/95 border border-cyan-200/90 p-4 shadow-xs">
         <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">Realisasi Keuangan</span>
-        <p class="mt-1 text-base sm:text-lg font-mono font-extrabold text-emerald-700">
-          {{ formatRupiah(ringkasanKeuangan.totalRealisasi) }}
-        </p>
+        
       </div>
       <div class="rounded-2xl bg-white/95 border border-cyan-200/90 p-4 shadow-xs">
         <span class="text-[10px] font-extrabold uppercase tracking-wider text-cyan-800">Persentase Serapan</span>
@@ -280,9 +276,7 @@ onMounted(() => {
       </div>
       <div class="rounded-2xl bg-white/95 border border-cyan-200/90 p-4 shadow-xs">
         <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-700">Sisa Anggaran</span>
-        <p class="mt-1 text-base sm:text-lg font-mono font-extrabold text-amber-700">
-          {{ formatRupiah(ringkasanKeuangan.totalSisa) }}
-        </p>
+        
       </div>
     </div>
 

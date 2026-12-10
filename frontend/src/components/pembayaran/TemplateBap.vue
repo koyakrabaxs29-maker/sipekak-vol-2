@@ -76,7 +76,7 @@ const terbilangBayar = computed(() =>
           </div>
         </div>
       </div>
-      <div class="border-b border-black mb-2"></div>
+      
 
       <!-- JUDUL & NOMOR -->
       <div class="text-center mb-2.5">
@@ -84,7 +84,7 @@ const terbilangBayar = computed(() =>
           BERITA ACARA PEMBAYARAN
         </div>
         <div class="mt-0.5">
-          NOMOR : <span class="font-normal">{{ d.nomor_bap || "-" }}</span>
+          NOMOR : 
         </div>
       </div>
 
@@ -144,8 +144,8 @@ const terbilangBayar = computed(() =>
                 <td class="py-0.5 align-top">JABATAN</td>
                 <td class="py-0.5 align-top">:</td>
                 <td class="py-0.5">
-                  <span>{{ d.jabatan_penyedia || d.jabatan_direktur || "Direktur" }}</span>
-                  <span class="ml-4 uppercase font-normal">{{ d.nama_perusahaan || "-" }}</span>
+                  
+                  
                 </td>
               </tr>
               <tr>
@@ -201,7 +201,7 @@ const terbilangBayar = computed(() =>
                 <td class="align-top">:</td>
                 <td>
                   <div class="font-normal">Rp {{ formatAngka(nilaiKontrak) }}</div>
-                  <div class="italic">{{ terbilangKontrak }}</div>
+                  
                 </td>
               </tr>
               <tr>
@@ -270,7 +270,7 @@ const terbilangBayar = computed(() =>
                 <td class="py-0.5 align-top">:</td>
                 <td class="py-0.5">
                   <div class="font-normal">Rp {{ formatAngka(nilaiBayar) }}</div>
-                  <div class="italic">{{ terbilangBayar }}</div>
+                  
                 </td>
               </tr>
               <tr>
@@ -309,17 +309,17 @@ const terbilangBayar = computed(() =>
       <div>
         <div>PIHAK PERTAMA</div>
         <div class="uppercase font-normal">PEJABAT PEMBUAT KOMITMEN</div>
-        <div class="h-14"></div>
-        <div class="font-normal underline uppercase">{{ d.nama_ppk || d.ppk_nama || "-" }}</div>
+        
+        
         <div>Nip. {{ d.nip_ppk || d.ppk_nip || "-" }}</div>
       </div>
 
       <div>
         <div>PIHAK KEDUA</div>
-        <div class="uppercase font-normal">{{ d.nama_perusahaan || "-" }}</div>
-        <div class="h-14"></div>
-        <div class="font-normal underline uppercase">{{ d.nama_direktur || d.direktur_perusahaan || "-" }}</div>
-        <div>{{ d.jabatan_penyedia || d.jabatan_direktur || "Direktur" }}</div>
+        
+        
+        
+        
       </div>
     </div>
   </div>

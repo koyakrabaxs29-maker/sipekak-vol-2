@@ -60,7 +60,7 @@ const terbilangBayar = computed(() =>
 
       <div class="">
         <span>No. Bukti Kas :</span>
-        <span class="ml-2 font-normal">{{ d.nomor_kwitansi || "" }}</span>
+        
       </div>
     </div>
 
@@ -87,7 +87,7 @@ const terbilangBayar = computed(() =>
           <td class="py-1.5 align-top">:</td>
           <td class="py-1.5">
             <div class="font-normal">Rp. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {{ formatAngka(nilaiBayar) }}</div>
-            <div class="italic mt-0.5">{{ terbilangBayar }}</div>
+            
           </td>
         </tr>
         <tr>
@@ -178,15 +178,15 @@ const terbilangBayar = computed(() =>
         <div>Bidang Sumber Daya Air Dinas Pekerjaan Umum</div>
         <div>Dan Penataan Ruang Kab. Karimun Selaku Atasan Langsung</div>
         <div>Bendahara Pengeluaran Pembantu</div>
-        <div class="h-12"></div>
-        <div class="font-normal underline uppercase">{{ d.nama_pa_kpa || d.nama_ppk || "-" }}</div>
+        
+        
         <div>NIP. {{ d.nip_pa_kpa || d.nip_ppk || "-" }}</div>
 
         <div class="mt-4">Lunas Dibayar :</div>
         <div class="text-left pl-12 mt-1">Tanggal :</div>
         <div>Bendahara Pengeluaran Pembantu</div>
-        <div class="h-12"></div>
-        <div class="font-normal underline uppercase">{{ d.nama_bendahara || "-" }}</div>
+        
+        
         <div>NIP. {{ d.nip_bendahara || "-" }}</div>
       </div>
 
@@ -194,8 +194,8 @@ const terbilangBayar = computed(() =>
       <div class="flex flex-col justify-between">
         <div class="text-center">
           <div>Yang Menerima,</div>
-          <div class="mt-1 uppercase font-normal">{{ d.nama_perusahaan || "-" }}</div>
-          <div class="h-24"></div>
+          
+          
         </div>
 
         <table class="w-full border-collapse mt-2">

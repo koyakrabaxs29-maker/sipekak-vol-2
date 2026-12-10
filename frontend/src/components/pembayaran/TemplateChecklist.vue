@@ -76,8 +76,8 @@ const standarChecklistSppLs = [
           :key="idx"
           class="flex items-start gap-3"
         >
-          <div class="w-8 h-3.5 border border-black shrink-0 mt-0.5 flex items-center justify-center font-normal leading-none">{{ Array.isArray(d.checklist_items) && d.checklist_items[idx]?.ada ? "✓" : "" }}</div>
-          <div class="flex-1 text-justify leading-tight">{{ uraian }}</div>
+          
+          
         </div>
       </div>
 

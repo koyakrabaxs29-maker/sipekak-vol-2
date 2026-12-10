@@ -92,7 +92,7 @@ const rupiah = (val) => {
               <td class="py-1 align-top">Nilai Kontrak</td>
               <td class="py-1 align-top">:</td>
               <td class="py-1">
-                <span class="font-normal">{{ rupiah(d.nilai_kontrak) }}</span>
+                
                 <span class="italic block">({{ teks(d.terbilang_kontrak) }})</span>
               </td>
             </tr>
@@ -130,15 +130,15 @@ const rupiah = (val) => {
         <div>
           <div>MENGETAHUI / MENYETUJUI</div>
           <div class="uppercase font-normal">PEJABAT PEMBUAT KOMITMEN</div>
-          <div class="h-14"></div>
-          <div class="font-normal underline uppercase">{{ teks(d.nama_ppk || d.ppk_nama) }}</div>
+          
+          
           <div>NIP. {{ teks(d.nip_ppk || d.ppk_nip) }}</div>
         </div>
         <div>
           <div>YANG MEMERIKSA</div>
           <div class="uppercase font-normal">PEJABAT PELAKSANA TEKNIS KEGIATAN</div>
-          <div class="h-14"></div>
-          <div class="font-normal underline uppercase">{{ teks(d.nama_pptk || d.pptk_nama) }}</div>
+          
+          
           <div>NIP. {{ teks(d.nip_pptk || d.pptk_nip) }}</div>
         </div>
       </div>
@@ -163,7 +163,7 @@ const rupiah = (val) => {
             <tr>
               <td class="border border-black px-2 py-2.5 text-center align-top">1</td>
               <td class="border border-black px-2 py-2.5">
-                <div class="font-normal">{{ teks(d.nama_pekerjaan) }}</div>
+                
                 <div class="mt-0.5">Lokasi: {{ teks(d.lokasi_pekerjaan || d.lokasi) }}</div>
               </td>
               <td class="border border-black px-2 py-2.5 text-center font-normal align-top">{{ teks(d.persentase, "100") }}%</td>
@@ -175,15 +175,15 @@ const rupiah = (val) => {
 
       <div class="grid grid-cols-2 gap-8 text-center mt-8 break-inside-avoid">
         <div>
-          <div class="uppercase font-normal">{{ teks(d.nama_perusahaan) }}</div>
-          <div class="h-14"></div>
-          <div class="font-normal underline uppercase">{{ teks(d.nama_direktur) }}</div>
-          <div>{{ teks(d.jabatan_penyedia, "Direktur") }}</div>
+          
+          
+          
+          
         </div>
         <div>
           <div class="uppercase font-normal">PEJABAT PELAKSANA TEKNIS KEGIATAN</div>
-          <div class="h-14"></div>
-          <div class="font-normal underline uppercase">{{ teks(d.nama_pptk || d.pptk_nama) }}</div>
+          
+          
           <div>NIP. {{ teks(d.nip_pptk || d.pptk_nip) }}</div>
         </div>
       </div>

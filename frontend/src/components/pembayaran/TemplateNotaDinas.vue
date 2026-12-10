@@ -72,14 +72,14 @@ const terbilangBayar = computed(() =>
           <td class="py-0.5 align-top">:</td>
           <td class="py-0.5">
             <div>Pencairan Dana untuk pekerjaan :</div>
-            <div class="mt-0.5">{{ namaPekerjaanBersih }}</div>
+            
           </td>
         </tr>
       </tbody>
     </table>
 
     <!-- GARIS PEMBATAS TEBAL -->
-    <div class="border-b-[2px] border-black my-3"></div>
+    
 
     <!-- ISI NOTA DINAS -->
     <table class="w-full border-collapse mb-6">
@@ -88,7 +88,7 @@ const terbilangBayar = computed(() =>
           <td class="w-24 py-1 align-top">Dasar</td>
           <td class="w-3 py-1 align-top">:</td>
           <td class="py-1 leading-snug">
-            <div>{{ d.pemberi_tugas_ppk || "Keputusan Kepala Dinas Pekerjaan Umum dan Penataan Ruang Kabupaten Karimun" }}</div>
+            
             <div v-if="d.sk_ppk">Nomor : {{ d.sk_ppk }}</div>
           </td>
         </tr>
@@ -112,7 +112,7 @@ const terbilangBayar = computed(() =>
               <div class="w-4 shrink-0">a.</div>
               <div class="flex-1">
                 <div>Untuk Pekerjaan :</div>
-                <div class="my-0.5">{{ namaPekerjaanBersih }}</div>
+                
                 <div class="mb-1">yang dilaksanakan oleh :</div>
 
                 <table class="w-full border-collapse">
@@ -156,25 +156,25 @@ const terbilangBayar = computed(() =>
                     <tr>
                       <td class="py-1">1. Laporan Harian, Mingguan, Bulanan</td>
                       <td class="w-12 py-1 text-right">
-                        <span class="inline-block w-9 h-4 border border-black"></span>
+                        
                       </td>
                     </tr>
                     <tr>
                       <td class="py-1">2. Dokumentasi</td>
                       <td class="py-1 text-right">
-                        <span class="inline-block w-9 h-4 border border-black"></span>
+                        
                       </td>
                     </tr>
                     <tr>
                       <td class="py-1">3. BA. Serah Terima Pekerjaan Pertama (PHO)</td>
                       <td class="py-1 text-right">
-                        <span class="inline-block w-9 h-4 border border-black"></span>
+                        
                       </td>
                     </tr>
                     <tr>
                       <td class="py-1">4. Jaminan Pemeliharaan</td>
                       <td class="py-1 text-right">
-                        <span class="inline-block w-9 h-4 border border-black"></span>
+                        
                       </td>
                     </tr>
                   </tbody>
@@ -188,7 +188,7 @@ const terbilangBayar = computed(() =>
               <div class="flex-1 text-justify">
                 Dengan Progres dilapangan tersebut dapat diberikan termyn sebesar {{ persen }}% dari nilai SPK
                 (Rp. {{ formatAngka(nilaiKontrak) }},- x {{ persen }}%) = {{ formatAngka(nilaiBayar) }}
-                <span class="italic">{{ terbilangBayar }}</span>
+                
               </div>
             </div>
 
@@ -209,8 +209,8 @@ const terbilangBayar = computed(() =>
       <div class="w-72 text-center">
         <div>Tanjung Balai Karimun, {{ formatDateLong(d.tanggal_nota_dinas || d.tanggal_surat) }}</div>
         <div class="font-normal uppercase mt-1">PEJABAT PEMBUAT KOMITMEN</div>
-        <div class="h-14"></div>
-        <div class="font-normal underline uppercase">{{ d.nama_ppk || d.ppk_nama || "-" }}</div>
+        
+        
         <div>NIP. {{ d.nip_ppk || d.ppk_nip || "-" }}</div>
       </div>
     </div>

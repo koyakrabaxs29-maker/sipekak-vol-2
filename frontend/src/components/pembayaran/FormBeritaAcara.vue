@@ -463,7 +463,7 @@ const formatAngka = (val) => new Intl.NumberFormat('id-ID').format(Number(val) |
         @click="showDokumenTambahan = !showDokumenTambahan; pastikanChecklistTerisi();"
         class="text-xs font-medium text-cyan-700 hover:text-teal-900 flex items-center gap-1.5 cursor-pointer"
       >
-        <span>{{ showDokumenTambahan ? '&#9660;' : '&#9654;' }}</span>
+        
         <span>Atur Rincian Lembar Check Dokumen, BAST II (FHO) &amp; LHP Inspektorat</span>
       </button>
 

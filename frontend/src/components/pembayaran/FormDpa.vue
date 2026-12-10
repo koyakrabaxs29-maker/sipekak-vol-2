@@ -19,7 +19,7 @@ const formatRupiah = (val) =>
         II. Data DPA/RKA &amp; Kode Rekening
       </h3>
       <div class="flex flex-wrap items-center gap-2 text-[11px] bg-teal-700 text-white px-3 py-1 rounded-lg">
-        <span class="font-normal truncate max-w-[320px]">{{ formData.uraian_rekening || formData.nama_pekerjaan || "-" }}</span>
+        
         
         <span class="font-mono font-medium text-amber-200">
           Pagu ({{ formData.sumber_dana || "APBD" }} {{ formData.tahun_anggaran }}): {{ formatRupiah(formData.pagu_anggaran) }}

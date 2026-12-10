@@ -78,7 +78,7 @@ const terbilangBayar = computed(() =>
           <td class="pt-2 pb-0.5 align-top">:</td>
           <td class="pt-2 pb-0.5">
             <div class="font-normal">Rp. &nbsp;&nbsp;&nbsp; {{ formatAngka(nilaiBayar) }}</div>
-            <div class="italic">{{ terbilangBayar }}</div>
+            
           </td>
         </tr>
         <tr>
@@ -120,8 +120,8 @@ const terbilangBayar = computed(() =>
             {{ d.kode_rekening || "-" }}
           </td>
           <td class="border-x border-black px-3 py-3 align-top space-y-3">
-            <div>{{ d.uraian_rekening || "-" }}</div>
-            <div>{{ namaPekerjaanBersih }}</div>
+            
+            
 
             <div>
               <div class="flex justify-between max-w-xs">
@@ -169,16 +169,16 @@ const terbilangBayar = computed(() =>
         <div>Bidang Sumber Daya Air Dinas Pekerjaan Umum</div>
         <div>Dan Penataan Ruang Kab. Karimun Selaku Atasan Langsung</div>
         <div>Bendahara Pengeluaran Pembantu</div>
-        <div class="h-14"></div>
-        <div class="font-normal underline uppercase">{{ d.nama_pa_kpa || d.nama_ppk || "-" }}</div>
+        
+        
         <div>NIP. {{ d.nip_pa_kpa || d.nip_ppk || "-" }}</div>
       </div>
 
       <div>
-        <div class="h-4"></div>
+        
         <div>Bendahara Pengeluaran Pembantu</div>
-        <div class="h-[68px]"></div>
-        <div class="font-normal underline uppercase">{{ d.nama_bendahara || "-" }}</div>
+        
+        
         <div>NIP. {{ d.nip_bendahara || "-" }}</div>
       </div>
     </div>

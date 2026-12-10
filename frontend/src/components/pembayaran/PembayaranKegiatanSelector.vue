@@ -166,13 +166,7 @@ const formatRupiah = (val) =>
             <span class="text-[10px] font-normal uppercase text-amber-800 block"
               >Nomor DPA / DPPA</span
             >
-            <span class="font-mono font-medium text-amber-900">
-              {{
-                formData.nomor_dppa ||
-                selectedItem.nomor_dpa ||
-                "Belum ditautkan ke DPA"
-              }}
-            </span>
+            
           </div>
           <div class="p-2 rounded-lg bg-sky-50/70 border border-sky-200/70">
             <span class="text-[10px] font-normal uppercase text-sky-800 block"
@@ -187,9 +181,7 @@ const formatRupiah = (val) =>
             <span class="text-[10px] font-normal uppercase text-cyan-800 block"
               >Rek. Sub Kegiatan</span
             >
-            <span class="font-mono font-medium text-cyan-900">
-              {{ formData.kode_sub_kegiatan || "-" }}
-            </span>
+            
           </div>
           <div
             class="p-2 rounded-lg bg-emerald-50/70 border border-emerald-200/70"
@@ -197,9 +189,7 @@ const formatRupiah = (val) =>
             <span class="text-[10px] font-normal uppercase text-emerald-800 block"
               >No. Rekening Pekerjaan</span
             >
-            <span class="font-mono font-medium text-emerald-900">
-              {{ formData.kode_rekening || "-" }}
-            </span>
+            
           </div>
         </div>
 
@@ -210,35 +200,19 @@ const formatRupiah = (val) =>
             <span class="text-[10px] uppercase text-teal-700/75 block"
               >Pagu Anggaran DPA</span
             >
-            <span class="font-mono font-medium text-amber-700">
-              {{
-                formatRupiah(
-                  formData.pagu_anggaran || selectedItem.pagu_anggaran,
-                )
-              }}
-            </span>
+            
           </div>
           <div>
             <span class="text-[10px] uppercase text-teal-700/75 block"
               >Nilai Kontrak / SPK</span
             >
-            <span class="font-mono font-medium text-teal-950">
-              {{
-                formatRupiah(
-                  formData.nilai_kontrak || selectedItem.nilai_kontrak,
-                )
-              }}
-            </span>
+            
           </div>
           <div>
             <span class="text-[10px] uppercase text-teal-700/75 block"
               >Penyedia Jasa</span
             >
-            <span class="font-normal text-teal-900">
-              {{
-                formData.nama_perusahaan || selectedItem.penyedia_jasa || "-"
-              }}
-            </span>
+            
           </div>
         </div>
       </div>

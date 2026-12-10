@@ -112,7 +112,7 @@ const terbilangDenda = computed(() =>
           <td class="align-top">Berdasarkan</td>
           <td class="align-top">:</td>
           <td>
-            <div>{{ d.pemberi_tugas_ppk || "Surat Keputusan Kepala Dinas Pekerjaan Umum" }}</div>
+            
             <div v-if="d.sk_ppk">Nomor {{ d.sk_ppk }}</div>
           </td>
         </tr>
@@ -139,8 +139,8 @@ const terbilangDenda = computed(() =>
           <td class="align-top">Jabatan</td>
           <td class="align-top">:</td>
           <td>
-            <span>{{ d.jabatan_penyedia || d.jabatan_direktur || "Direktur" }}</span>
-            <span class="ml-4 uppercase font-normal">{{ d.nama_perusahaan || "-" }}</span>
+            
+            
           </td>
         </tr>
         <tr>
@@ -152,7 +152,7 @@ const terbilangDenda = computed(() =>
               {{ d.dasar_perusahaan || "Akta Pendirian" }}
               {{ d.nama_notaris ? `Notaris ${d.nama_notaris}` : "" }}
             </div>
-            <div v-if="d.nomor_tanggal_akta">{{ d.nomor_tanggal_akta }}</div>
+            
           </td>
         </tr>
         <tr>
@@ -184,9 +184,9 @@ const terbilangDenda = computed(() =>
           <td class="py-0.5 align-top">Berdasarkan SPK/SP No</td>
           <td class="py-0.5 align-top">:</td>
           <td class="py-0.5">
-            <span>{{ d.nomor_spk || d.nomor_kontrak || "-" }}</span>
+            
             <span class="ml-6">Tanggal</span>
-            <span class="ml-3">{{ formatDateLong(d.tanggal_spk || d.tanggal_kontrak) }}</span>
+            
           </td>
         </tr>
         <tr>
@@ -210,25 +210,25 @@ const terbilangDenda = computed(() =>
         Dan terbukti pula bahwa prestasi pekerjaan telah mencapai
         <span class="font-normal">{{ d.persentase ?? "..........." }}%</span>
         ( ......................... ) perseratus diperkirakan pada tanggal
-        <span class="font-normal">{{ formatDateLong(d.tanggal_rencana_selesai) }}</span>
+        
       </p>
 
       <p>
         Jadi untuk pekerjaan
-        <span class="font-normal">{{ namaPekerjaanBersih }}</span>,
+        ,
         selesai Kontrak tanggal
-        <span class="font-normal">{{ formatDateLong(d.tanggal_rencana_selesai) }}</span>,
+        ,
         hingga tanggal
-        <span class="font-normal">{{ formatDateLong(d.tanggal_selesai_aktual) }}</span>
+        
         pekerjaan telah mencapai <span class="font-normal">{{ d.persentase ?? 100 }}%</span>. Total denda dari tanggal
-        <span class="font-normal">{{ formatDateLong(d.tanggal_rencana_selesai) }}</span> s/d
-        <span class="font-normal">{{ formatDateLong(d.tanggal_selesai_aktual) }}</span> sebanyak
-        <span class="font-normal">{{ hariTerlambat || "......." }}</span> hari, Jadi
-        <span class="font-normal">{{ hariTerlambat || "..............." }}</span> hari / 1.000 =
-        <span class="font-normal">{{ ((hariTerlambat * tarifPermil) / 1000).toFixed(3) }}</span> x Rp.
-        <span class="font-normal">{{ formatAngka(dasarDenda) }}</span>,- =
+         s/d
+         sebanyak
+         hari, Jadi
+         hari / 1.000 =
+         x Rp.
+        ,- =
         <span class="font-normal">Rp. {{ formatAngka(nominalDenda) }},-</span>
-        ( <span class="italic">{{ terbilangDenda }}</span> )
+        (  )
       </p>
 
       <p>
@@ -240,17 +240,17 @@ const terbilangDenda = computed(() =>
     <div class="grid grid-cols-2 gap-8 text-center mt-8 break-inside-avoid">
       <div>
         <div>PIHAK KEDUA</div>
-        <div class="uppercase font-normal">{{ d.nama_perusahaan || "-" }}</div>
-        <div class="h-14"></div>
-        <div class="font-normal underline uppercase">{{ d.nama_direktur || d.direktur_perusahaan || "-" }}</div>
-        <div>{{ d.jabatan_penyedia || d.jabatan_direktur || "Direktur" }}</div>
+        
+        
+        
+        
       </div>
 
       <div>
         <div>PIHAK PERTAMA</div>
         <div class="uppercase font-normal">PEJABAT PEMBUAT KOMITMEN</div>
-        <div class="h-14"></div>
-        <div class="font-normal underline uppercase">{{ d.nama_ppk || d.ppk_nama || "-" }}</div>
+        
+        
         <div>NIP. {{ d.nip_ppk || d.ppk_nip || "-" }}</div>
       </div>
     </div>

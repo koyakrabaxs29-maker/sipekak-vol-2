@@ -14,22 +14,14 @@ defineProps({
     class="sda-full-bleed print:hidden relative overflow-hidden bg-gradient-to-r from-teal-700 via-cyan-600 to-sky-600 text-white shadow-[0_12px_32px_rgba(13,148,136,0.22)] border-b border-cyan-300/40"
   >
     <!-- Overlay Gradien Air Segar -->
-    <div
-      class="absolute inset-0 bg-gradient-to-r from-teal-800/88 via-cyan-700/82 to-sky-700/78 pointer-events-none"
-    ></div>
+    
 
     <!-- Pendar Cahaya Aqua & Sunlit Gold -->
-    <div
-      class="absolute -top-24 right-1/4 w-96 h-96 rounded-full bg-cyan-300/20 blur-3xl pointer-events-none"
-    ></div>
-    <div
-      class="absolute -bottom-24 left-10 w-80 h-80 rounded-full bg-emerald-300/20 blur-3xl pointer-events-none"
-    ></div>
+    
+    
 
     <!-- Garis Sorot Glassmorphism Atas -->
-    <span
-      class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/70 to-transparent pointer-events-none"
-    ></span>
+    
 
     <!-- Dekorasi Grafis Tetesan Air Bidang SDA -->
     <div
@@ -51,7 +43,7 @@ defineProps({
     >
       <div class="flex items-start gap-4 max-w-3xl">
         <div class="space-y-2">
-          <div class="flex flex-wrap items-center gap-2"></div>
+          
 
           <h2
             class="text-xl sm:text-2xl lg:text-[26px] font-medium text-white leading-snug drop-shadow-sm"

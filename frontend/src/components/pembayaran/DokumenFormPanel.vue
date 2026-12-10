@@ -539,11 +539,7 @@ const handlePrint = () => {
                 >
                   Daftar Pekerjaan &amp; Administrasi Pembayaran
                 </span>
-                <span
-                  class="px-2.5 py-0.5 rounded-full bg-cyan-600/10 border border-cyan-500/30 text-[10px] font-medium text-cyan-800"
-                >
-                  
-                </span>
+                
               </div>
               
             </div>
@@ -646,16 +642,7 @@ const handlePrint = () => {
                   />
                 </td>
                 <td class="px-3 py-3.5 text-center">
-                  <span
-                    :class="
-                      selectedPreviewId === item.id
-                        ? 'bg-gradient-to-br from-teal-600 to-cyan-600 text-white font-medium shadow-xs'
-                        : 'bg-teal-50 text-teal-800 border border-teal-200/70 font-normal'
-                    "
-                    class="inline-flex items-center justify-center w-6 h-6 rounded-lg text-[11px]"
-                  >
-                    {{ idx + 1 }}
-                  </span>
+                  
                 </td>
                 <td class="px-4 py-3.5" @click.stop>
                   <div class="flex flex-wrap items-center gap-2">
@@ -664,11 +651,7 @@ const handlePrint = () => {
                       @click="toggleActionMenu(item.id)"
                       class="group/pkg text-left font-normal text-teal-950 hover:text-cyan-700 transition cursor-pointer focus:outline-none leading-snug"
                     >
-                      <span
-                        class="underline decoration-dotted decoration-teal-400 group-hover/pkg:decoration-cyan-600 underline-offset-4"
-                      >
-                        {{ getNamaPekerjaan(item) }}
-                      </span>
+                      
                     </button>
 
                     <span
@@ -728,11 +711,7 @@ const handlePrint = () => {
                   </div>
                 </td>
                 <td class="px-4 py-3.5">
-                  <span
-                    class="inline-flex items-center px-2.5 py-1 rounded-lg bg-teal-50/90 border border-teal-200/80 text-teal-800 font-normal text-[11px]"
-                  >
-                    {{ item.nama_perusahaan || item.penyedia_jasa || "-" }}
-                  </span>
+                  
                 </td>
                 <td
                   class="px-4 py-3.5 text-right font-mono font-medium text-amber-700 whitespace-nowrap"
@@ -775,12 +754,7 @@ const handlePrint = () => {
           >
             {{ activeDoc?.title || activeDoc?.name }}
           </h3>
-          <p class="text-xs text-cyan-50/90">
-            {{
-              activeDoc?.description ||
-              "Format dokumen resmi Bidang Sumber Daya Air"
-            }}
-          </p>
+          
         </div>
 
         <div class="flex items-center gap-2.5 shrink-0">
@@ -804,7 +778,7 @@ const handlePrint = () => {
                 d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
               />
             </svg>
-            <span>{{ downloading ? "Mengunduh..." : "Unduh" }}</span>
+            
           </button>
 
           <!-- Tombol Print -->
@@ -842,7 +816,7 @@ const handlePrint = () => {
         class="lembar-kertas-85x13 mx-auto bg-white text-black border border-slate-400 shadow-[0_20px_50px_rgba(15,23,42,0.24)] print:border-0 print:shadow-none"
       >
         <!-- Garis Panduan Margin Area Cetak (Hanya Tampil di Layar) -->
-        <div class="panduan-margin-f4 pointer-events-none print:hidden"></div>
+        
 
         <!-- Render Template Aktif -->
         <component
@@ -861,11 +835,7 @@ const handlePrint = () => {
           v-else
           class="min-h-[10.5in] flex flex-col items-center justify-center text-center border-2 border-dashed border-cyan-300 rounded-xl p-10 text-teal-800"
         >
-          <span
-            class="px-3 py-1 rounded-full bg-cyan-50 border border-cyan-200 text-[11px] font-normal uppercase tracking-normal text-teal-800 mb-3"
-          >
-            {{ activeDoc?.kode || "DOKUMEN" }}
-          </span>
+          
           <h4 class="text-lg font-medium text-teal-950 uppercase">
             {{ activeDoc?.title || activeDoc?.name }}
           </h4>

@@ -38,21 +38,13 @@ const barisJudul = computed(() => {
             <div class="font-normal uppercase text-[10.5pt] tracking-wide">
               SUB KEGIATAN
             </div>
-            <div class="font-normal text-[10pt] leading-snug mt-6">
-              {{ subKegiatan || '-' }}
-            </div>
+            
           </div>
         </td>
 
         <!-- Kolom Kanan Baris 1: Judul Berita Acara -->
         <td class="w-[52%] border border-black px-4 py-3 text-center align-middle">
-          <div
-            v-for="(baris, idx) in barisJudul"
-            :key="idx"
-            class="font-normal uppercase text-[10.5pt] leading-snug tracking-wide"
-          >
-            {{ baris }}
-          </div>
+          
         </td>
       </tr>
 
