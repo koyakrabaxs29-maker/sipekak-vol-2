@@ -46,17 +46,17 @@ watch(
     class="rounded-2xl bg-white/95 backdrop-blur-xl p-4 sm:p-5 border border-cyan-200/90 shadow-[0_8px_22px_rgba(6,182,212,0.07)] space-y-3 text-teal-950"
   >
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 border-b border-cyan-100 pb-2">
-      <h3 class="text-xs sm:text-sm font-extrabold text-teal-950 uppercase tracking-wide">
+      <h3 class="text-xs sm:text-sm font-medium text-teal-950 uppercase tracking-wide">
         III. Data Kegiatan, Sub Kegiatan &amp; Pekerjaan
       </h3>
-      <span class="text-[10.5px] font-bold text-cyan-800 bg-cyan-50 border border-cyan-200 px-2.5 py-0.5 rounded-full">
+      <span class="text-[10.5px] font-normal text-cyan-800 bg-cyan-50 border border-cyan-200 px-2.5 py-0.5 rounded-full">
         Otomatis dari Paket Kegiatan &amp; DPA SIPD
       </span>
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
       <div class="sm:col-span-2">
-        <label class="block font-extrabold text-teal-900 mb-1 uppercase text-[10.5px]">Judul Kegiatan (DPA)</label>
+        <label class="block font-medium text-teal-900 mb-1 uppercase text-[10.5px]">Judul Kegiatan (DPA)</label>
         <input
           v-model="formData.judul_kegiatan"
           type="text"
@@ -66,7 +66,7 @@ watch(
       </div>
 
       <div class="sm:col-span-2">
-        <label class="block font-extrabold text-teal-900 mb-1 uppercase text-[10.5px]">Sub Kegiatan (Kode &amp; Uraian DPA)</label>
+        <label class="block font-medium text-teal-900 mb-1 uppercase text-[10.5px]">Sub Kegiatan (Kode &amp; Uraian DPA)</label>
         <input
           v-model="formData.sub_kegiatan"
           type="text"
@@ -76,18 +76,18 @@ watch(
       </div>
 
       <div class="sm:col-span-2">
-        <label class="block font-extrabold text-teal-900 mb-1 uppercase text-[10.5px]">Nama / Judul Pekerjaan *</label>
+        <label class="block font-medium text-teal-900 mb-1 uppercase text-[10.5px]">Nama / Judul Pekerjaan *</label>
         <input
           v-model="formData.nama_pekerjaan"
           type="text"
           required
           placeholder="Judul Pekerjaan"
-          class="w-full bg-cyan-50/45 border border-cyan-200 rounded-lg px-2.5 py-1.5 text-xs font-bold text-teal-950 focus:border-teal-600 focus:outline-none"
+          class="w-full bg-cyan-50/45 border border-cyan-200 rounded-lg px-2.5 py-1.5 text-xs font-normal text-teal-950 focus:border-teal-600 focus:outline-none"
         />
       </div>
 
       <div class="sm:col-span-2">
-        <label class="block font-extrabold text-teal-900 mb-1 uppercase text-[10.5px]">Lokasi Pekerjaan</label>
+        <label class="block font-medium text-teal-900 mb-1 uppercase text-[10.5px]">Lokasi Pekerjaan</label>
         <input
           v-model="formData.lokasi_pekerjaan"
           type="text"
@@ -97,7 +97,7 @@ watch(
       </div>
 
       <div>
-        <label class="block font-extrabold text-teal-900 mb-1 uppercase text-[10.5px]">Nomor SPK / Kontrak</label>
+        <label class="block font-medium text-teal-900 mb-1 uppercase text-[10.5px]">Nomor SPK / Kontrak</label>
         <input
           v-model="formData.nomor_spk"
           type="text"
@@ -107,7 +107,7 @@ watch(
       </div>
 
       <div>
-        <label class="block font-extrabold text-teal-900 mb-1 uppercase text-[10.5px]">Tanggal SPK / Kontrak</label>
+        <label class="block font-medium text-teal-900 mb-1 uppercase text-[10.5px]">Tanggal SPK / Kontrak</label>
         <input
           v-model="formData.tanggal_spk"
           type="text"
@@ -117,18 +117,18 @@ watch(
       </div>
 
       <div>
-        <label class="block font-extrabold text-teal-900 mb-1 uppercase text-[10.5px]">Nilai Kontrak (Rp.) *</label>
+        <label class="block font-medium text-teal-900 mb-1 uppercase text-[10.5px]">Nilai Kontrak (Rp.) *</label>
         <input
           v-model.number="formData.nilai_kontrak"
           type="number"
           min="0"
           placeholder="0"
-          class="w-full bg-white border border-cyan-200 rounded-lg px-2.5 py-1.5 text-xs font-mono font-extrabold text-amber-700 focus:border-teal-600 focus:outline-none"
+          class="w-full bg-white border border-cyan-200 rounded-lg px-2.5 py-1.5 text-xs font-mono font-medium text-amber-700 focus:border-teal-600 focus:outline-none"
         />
       </div>
 
       <div>
-        <label class="block font-extrabold text-teal-900 mb-1 uppercase text-[10.5px]">Terbilang Nilai Kontrak (Otomatis)</label>
+        <label class="block font-medium text-teal-900 mb-1 uppercase text-[10.5px]">Terbilang Nilai Kontrak (Otomatis)</label>
         <input
           v-model="formData.terbilang_kontrak"
           type="text"

@@ -94,7 +94,7 @@ const terbilangPungutan = computed(() =>
           <td class="w-40 py-0.5 align-top">Atas nama PKP / NPWP</td>
           <td class="w-3 py-0.5 align-top">:</td>
           <td class="py-0.5">
-            <div class="uppercase font-semibold">{{ d.nama_perusahaan || "-" }}</div>
+            <div class="uppercase font-normal">{{ d.nama_perusahaan || "-" }}</div>
             <div>{{ d.npwp || "-" }}</div>
           </td>
         </tr>
@@ -117,7 +117,7 @@ const terbilangPungutan = computed(() =>
     <!-- TABEL RINCIAN PUNGUTAN PAJAK -->
     <table class="w-full border-collapse border border-black mb-2">
       <thead>
-        <tr class="font-bold text-center">
+        <tr class="font-normal text-center">
           <th class="border border-black px-1.5 py-1.5 w-8">No.</th>
           <th class="border border-black px-2 py-1.5 w-36">JENIS PUNGUTAN</th>
           <th class="border border-black px-2 py-1.5">DASAR PERHITUNGAN</th>
@@ -201,7 +201,7 @@ const terbilangPungutan = computed(() =>
         </tr>
       </tbody>
       <tfoot>
-        <tr class="border-t border-black font-bold">
+        <tr class="border-t border-black font-normal">
           <td colspan="3" class="border border-black px-2 py-1 text-center">J U M L A H</td>
           <td class="border border-black px-2 py-1 text-right">Rp. {{ formatAngka(totalPungutan) }}</td>
           <td class="border border-black px-2 py-1"></td>
@@ -211,7 +211,7 @@ const terbilangPungutan = computed(() =>
 
     <!-- TERBILANG -->
     <div class="mb-5">
-      <span class="font-semibold">Terbilang :</span>
+      <span class="font-normal">Terbilang :</span>
       <span class="ml-2 italic">{{ terbilangPungutan }}</span>
     </div>
 
@@ -224,7 +224,7 @@ const terbilangPungutan = computed(() =>
         <div>Dan Penataan Ruang Kab. Karimun Selaku Atasan Langsung</div>
         <div>Bendahara Pengeluaran Pembantu</div>
         <div class="h-14"></div>
-        <div class="font-bold underline uppercase">{{ d.nama_pa_kpa || d.nama_ppk || "-" }}</div>
+        <div class="font-normal underline uppercase">{{ d.nama_pa_kpa || d.nama_ppk || "-" }}</div>
         <div>NIP. {{ d.nip_pa_kpa || d.nip_ppk || "-" }}</div>
       </div>
 
@@ -232,7 +232,7 @@ const terbilangPungutan = computed(() =>
         <div class="h-4"></div>
         <div>Bendahara Pengeluaran Pembantu</div>
         <div class="h-[68px]"></div>
-        <div class="font-bold underline uppercase">{{ d.nama_bendahara || "-" }}</div>
+        <div class="font-normal underline uppercase">{{ d.nama_bendahara || "-" }}</div>
         <div>NIP. {{ d.nip_bendahara || "-" }}</div>
       </div>
     </div>

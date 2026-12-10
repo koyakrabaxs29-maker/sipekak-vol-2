@@ -54,7 +54,7 @@ defineProps({
           <div class="flex flex-wrap items-center gap-2"></div>
 
           <h2
-            class="text-xl sm:text-2xl lg:text-[26px] font-extrabold text-white leading-snug drop-shadow-sm"
+            class="text-xl sm:text-2xl lg:text-[26px] font-medium text-white leading-snug drop-shadow-sm"
           >
             Input Data Pembayaran
           </h2>
@@ -71,7 +71,7 @@ defineProps({
       <button
         type="button"
         @click="onKembali"
-        class="group relative overflow-hidden inline-flex items-center space-x-3 px-5 py-3 rounded-xl bg-gradient-to-r from-sky-600 via-cyan-600 to-teal-600 hover:from-sky-500 hover:via-cyan-500 hover:to-teal-500 text-white text-xs font-extrabold border border-cyan-300/60 shadow-[0_10px_25px_rgba(15,118,110,0.28)] transition-all duration-300 shrink-0 cursor-pointer active:scale-[0.97] tracking-wider uppercase"
+        class="group relative overflow-hidden inline-flex items-center space-x-3 px-5 py-3 rounded-xl bg-gradient-to-r from-sky-600 via-cyan-600 to-teal-600 hover:from-sky-500 hover:via-cyan-500 hover:to-teal-500 text-white text-xs font-medium border border-cyan-300/60 shadow-[0_10px_25px_rgba(15,118,110,0.28)] transition-all duration-300 shrink-0 cursor-pointer active:scale-[0.97] tracking-normal uppercase"
       >
         <div
           class="w-6 h-6 rounded-lg bg-white/20 border border-white/35 text-white flex items-center justify-center transition-all duration-300 group-hover:-translate-x-0.5 shadow-sm"

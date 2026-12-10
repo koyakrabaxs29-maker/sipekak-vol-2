@@ -61,11 +61,11 @@ const standarChecklistSppLs = [
   >
     <!-- KOTAK TEBAL PENELITIAN KELENGKAPAN DOKUMEN SPP -->
     <div class="border-[2px] border-black p-4 mb-2.5">
-      <div class="text-center font-bold uppercase mb-2">
+      <div class="text-center font-normal uppercase mb-2">
         PENELITIAN KELENGKAPAN DOKUMEN SPP
       </div>
 
-      <div class="font-bold mb-2">
+      <div class="font-normal mb-2">
         SPP - LS - Khusus pengadaan barang dan jasa
       </div>
 
@@ -76,14 +76,14 @@ const standarChecklistSppLs = [
           :key="idx"
           class="flex items-start gap-3"
         >
-          <div class="w-8 h-3.5 border border-black shrink-0 mt-0.5 flex items-center justify-center font-bold leading-none">{{ Array.isArray(d.checklist_items) && d.checklist_items[idx]?.ada ? "✓" : "" }}</div>
+          <div class="w-8 h-3.5 border border-black shrink-0 mt-0.5 flex items-center justify-center font-normal leading-none">{{ Array.isArray(d.checklist_items) && d.checklist_items[idx]?.ada ? "✓" : "" }}</div>
           <div class="flex-1 text-justify leading-tight">{{ uraian }}</div>
         </div>
       </div>
 
       <!-- BLOK PENELITIAN & VERIFIKASI PPK / PPK-SKPD -->
       <div class="mt-2">
-        <div class="font-bold underline">Penelitian Kelengkapan Dokumen SPP</div>
+        <div class="font-normal underline">Penelitian Kelengkapan Dokumen SPP</div>
         <p class="leading-snug mb-2">
           Kelengkapan Dokumen SPP yang diajukan ini telah di verifikasi dan menjadi tanggung jawab sepenuhnya oleh
           Pejabat Penatausahaan Keuangan (PPK)
@@ -94,17 +94,17 @@ const standarChecklistSppLs = [
             <tr>
               <td class="w-28 py-0.5">Tanggal</td>
               <td class="w-3 py-0.5">:</td>
-              <td class="py-0.5 font-bold">{{ formatDateLong(d.tanggal_checklist || d.tanggal_bap) }}</td>
+              <td class="py-0.5 font-normal">{{ formatDateLong(d.tanggal_checklist || d.tanggal_bap) }}</td>
             </tr>
             <tr>
               <td class="py-0.5">Nama</td>
               <td class="py-0.5">:</td>
-              <td class="py-0.5 font-bold uppercase">{{ d.nama_ppk_keuangan || d.nama_verifikator || "-" }}</td>
+              <td class="py-0.5 font-normal uppercase">{{ d.nama_ppk_keuangan || d.nama_verifikator || "-" }}</td>
             </tr>
             <tr>
               <td class="py-0.5">NIP</td>
               <td class="py-0.5">:</td>
-              <td class="py-0.5 font-bold">{{ d.nip_ppk_keuangan || d.nip_verifikator || "-" }}</td>
+              <td class="py-0.5 font-normal">{{ d.nip_ppk_keuangan || d.nip_verifikator || "-" }}</td>
             </tr>
             <tr>
               <td class="pt-2 pb-1">Tanda Tangan</td>
@@ -135,7 +135,7 @@ const standarChecklistSppLs = [
           <td></td>
           <td class="py-0.5 align-top">Nilai SPM</td>
           <td class="py-0.5 align-top">:</td>
-          <td class="py-0.5 font-bold">Rp. &nbsp;&nbsp;&nbsp; {{ formatAngka(nilaiSpm) }},00</td>
+          <td class="py-0.5 font-normal">Rp. &nbsp;&nbsp;&nbsp; {{ formatAngka(nilaiSpm) }},00</td>
         </tr>
       </tbody>
     </table>

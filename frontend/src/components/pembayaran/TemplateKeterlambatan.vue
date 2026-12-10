@@ -49,10 +49,10 @@ const terbilangDenda = computed(() =>
     <table class="w-full border-collapse border border-black mb-4">
       <tbody>
         <tr>
-          <td class="w-[46%] border border-black py-2 px-3 text-center font-bold uppercase align-middle">
+          <td class="w-[46%] border border-black py-2 px-3 text-center font-normal uppercase align-middle">
             KEGIATAN
           </td>
-          <td class="w-[54%] border border-black py-1.5 px-3 text-center font-bold uppercase leading-tight align-middle">
+          <td class="w-[54%] border border-black py-1.5 px-3 text-center font-normal uppercase leading-tight align-middle">
             <div>BERITA ACARA</div>
             <div>KETERLAMBATAN PEKERJAAN</div>
           </td>
@@ -96,10 +96,10 @@ const terbilangDenda = computed(() =>
     <table class="w-full border-collapse mb-2.5">
       <tbody>
         <tr>
-          <td class="w-5 align-top font-semibold">I.</td>
+          <td class="w-5 align-top font-normal">I.</td>
           <td class="w-36 align-top">Nama</td>
           <td class="w-3 align-top">:</td>
-          <td class="font-semibold uppercase">{{ d.nama_ppk || d.ppk_nama || "-" }}</td>
+          <td class="font-normal uppercase">{{ d.nama_ppk || d.ppk_nama || "-" }}</td>
         </tr>
         <tr>
           <td></td>
@@ -119,7 +119,7 @@ const terbilangDenda = computed(() =>
         <tr>
           <td></td>
           <td colspan="3" class="pt-0.5">
-            Selanjutnya disebut sebagai <span class="font-bold underline">PIHAK PERTAMA</span>
+            Selanjutnya disebut sebagai <span class="font-normal underline">PIHAK PERTAMA</span>
           </td>
         </tr>
       </tbody>
@@ -129,10 +129,10 @@ const terbilangDenda = computed(() =>
     <table class="w-full border-collapse mb-3.5">
       <tbody>
         <tr>
-          <td class="w-5 align-top font-semibold">II.</td>
+          <td class="w-5 align-top font-normal">II.</td>
           <td class="w-36 align-top">Nama</td>
           <td class="w-3 align-top">:</td>
-          <td class="font-semibold uppercase">{{ d.nama_direktur || d.direktur_perusahaan || "-" }}</td>
+          <td class="font-normal uppercase">{{ d.nama_direktur || d.direktur_perusahaan || "-" }}</td>
         </tr>
         <tr>
           <td></td>
@@ -140,7 +140,7 @@ const terbilangDenda = computed(() =>
           <td class="align-top">:</td>
           <td>
             <span>{{ d.jabatan_penyedia || d.jabatan_direktur || "Direktur" }}</span>
-            <span class="ml-4 uppercase font-semibold">{{ d.nama_perusahaan || "-" }}</span>
+            <span class="ml-4 uppercase font-normal">{{ d.nama_perusahaan || "-" }}</span>
           </td>
         </tr>
         <tr>
@@ -158,7 +158,7 @@ const terbilangDenda = computed(() =>
         <tr>
           <td></td>
           <td colspan="3" class="pt-0.5">
-            Selanjutnya disebut sebagai <span class="font-bold underline">PIHAK KEDUA</span>
+            Selanjutnya disebut sebagai <span class="font-normal underline">PIHAK KEDUA</span>
           </td>
         </tr>
       </tbody>
@@ -193,7 +193,7 @@ const terbilangDenda = computed(() =>
           <td></td>
           <td class="py-0.5 align-top">Harga Borongan</td>
           <td class="py-0.5 align-top">:</td>
-          <td class="py-0.5 font-semibold">Rp {{ formatAngka(nilaiKontrak) }}</td>
+          <td class="py-0.5 font-normal">Rp {{ formatAngka(nilaiKontrak) }}</td>
         </tr>
         <tr>
           <td></td>
@@ -208,26 +208,26 @@ const terbilangDenda = computed(() =>
     <div class="pl-5 space-y-3 mb-8 text-justify">
       <p>
         Dan terbukti pula bahwa prestasi pekerjaan telah mencapai
-        <span class="font-semibold">{{ d.persentase ?? "..........." }}%</span>
+        <span class="font-normal">{{ d.persentase ?? "..........." }}%</span>
         ( ......................... ) perseratus diperkirakan pada tanggal
-        <span class="font-semibold">{{ formatDateLong(d.tanggal_rencana_selesai) }}</span>
+        <span class="font-normal">{{ formatDateLong(d.tanggal_rencana_selesai) }}</span>
       </p>
 
       <p>
         Jadi untuk pekerjaan
-        <span class="font-semibold">{{ namaPekerjaanBersih }}</span>,
+        <span class="font-normal">{{ namaPekerjaanBersih }}</span>,
         selesai Kontrak tanggal
-        <span class="font-semibold">{{ formatDateLong(d.tanggal_rencana_selesai) }}</span>,
+        <span class="font-normal">{{ formatDateLong(d.tanggal_rencana_selesai) }}</span>,
         hingga tanggal
-        <span class="font-semibold">{{ formatDateLong(d.tanggal_selesai_aktual) }}</span>
-        pekerjaan telah mencapai <span class="font-semibold">{{ d.persentase ?? 100 }}%</span>. Total denda dari tanggal
-        <span class="font-semibold">{{ formatDateLong(d.tanggal_rencana_selesai) }}</span> s/d
-        <span class="font-semibold">{{ formatDateLong(d.tanggal_selesai_aktual) }}</span> sebanyak
-        <span class="font-bold">{{ hariTerlambat || "......." }}</span> hari, Jadi
-        <span class="font-bold">{{ hariTerlambat || "..............." }}</span> hari / 1.000 =
-        <span class="font-semibold">{{ ((hariTerlambat * tarifPermil) / 1000).toFixed(3) }}</span> x Rp.
-        <span class="font-semibold">{{ formatAngka(dasarDenda) }}</span>,- =
-        <span class="font-bold">Rp. {{ formatAngka(nominalDenda) }},-</span>
+        <span class="font-normal">{{ formatDateLong(d.tanggal_selesai_aktual) }}</span>
+        pekerjaan telah mencapai <span class="font-normal">{{ d.persentase ?? 100 }}%</span>. Total denda dari tanggal
+        <span class="font-normal">{{ formatDateLong(d.tanggal_rencana_selesai) }}</span> s/d
+        <span class="font-normal">{{ formatDateLong(d.tanggal_selesai_aktual) }}</span> sebanyak
+        <span class="font-normal">{{ hariTerlambat || "......." }}</span> hari, Jadi
+        <span class="font-normal">{{ hariTerlambat || "..............." }}</span> hari / 1.000 =
+        <span class="font-normal">{{ ((hariTerlambat * tarifPermil) / 1000).toFixed(3) }}</span> x Rp.
+        <span class="font-normal">{{ formatAngka(dasarDenda) }}</span>,- =
+        <span class="font-normal">Rp. {{ formatAngka(nominalDenda) }},-</span>
         ( <span class="italic">{{ terbilangDenda }}</span> )
       </p>
 
@@ -240,17 +240,17 @@ const terbilangDenda = computed(() =>
     <div class="grid grid-cols-2 gap-8 text-center mt-8 break-inside-avoid">
       <div>
         <div>PIHAK KEDUA</div>
-        <div class="uppercase font-semibold">{{ d.nama_perusahaan || "-" }}</div>
+        <div class="uppercase font-normal">{{ d.nama_perusahaan || "-" }}</div>
         <div class="h-14"></div>
-        <div class="font-bold underline uppercase">{{ d.nama_direktur || d.direktur_perusahaan || "-" }}</div>
+        <div class="font-normal underline uppercase">{{ d.nama_direktur || d.direktur_perusahaan || "-" }}</div>
         <div>{{ d.jabatan_penyedia || d.jabatan_direktur || "Direktur" }}</div>
       </div>
 
       <div>
         <div>PIHAK PERTAMA</div>
-        <div class="uppercase font-semibold">PEJABAT PEMBUAT KOMITMEN</div>
+        <div class="uppercase font-normal">PEJABAT PEMBUAT KOMITMEN</div>
         <div class="h-14"></div>
-        <div class="font-bold underline uppercase">{{ d.nama_ppk || d.ppk_nama || "-" }}</div>
+        <div class="font-normal underline uppercase">{{ d.nama_ppk || d.ppk_nama || "-" }}</div>
         <div>NIP. {{ d.nip_ppk || d.ppk_nip || "-" }}</div>
       </div>
     </div>

@@ -33,7 +33,7 @@ const rupiah = (val) => {
 <template>
   <div class="leading-relaxed text-black font-serif">
     <div class="text-center mb-5">
-      <h3 class="font-bold underline tracking-wide uppercase">
+      <h3 class="font-normal underline tracking-wide uppercase">
         BERITA ACARA PENYELESAIAN PEKERJAAN
       </h3>
       <p class="mt-0.5">Nomor: {{ teks(d.nomor_bapp) }}</p>
@@ -50,7 +50,7 @@ const rupiah = (val) => {
         <tr>
           <td class="w-44 py-0.5 align-top">1. Nama</td>
           <td class="w-4 py-0.5 align-top">:</td>
-          <td class="py-0.5 font-semibold">{{ teks(d.nama_ppk || d.ppk_nama) }}</td>
+          <td class="py-0.5 font-normal">{{ teks(d.nama_ppk || d.ppk_nama) }}</td>
         </tr>
         <tr>
           <td class="py-0.5 align-top pl-3">NIP</td>
@@ -70,7 +70,7 @@ const rupiah = (val) => {
         <tr>
           <td class="py-0.5 align-top pt-2">2. Nama</td>
           <td class="py-0.5 align-top pt-2">:</td>
-          <td class="py-0.5 pt-2 font-semibold">{{ teks(d.nama_direktur) }}</td>
+          <td class="py-0.5 pt-2 font-normal">{{ teks(d.nama_direktur) }}</td>
         </tr>
         <tr>
           <td class="py-0.5 align-top pl-3">Jabatan</td>
@@ -103,12 +103,12 @@ const rupiah = (val) => {
         <tr>
           <td class="w-44 py-0.5 align-top">Kegiatan</td>
           <td class="w-4 py-0.5 align-top">:</td>
-          <td class="py-0.5 font-semibold">{{ teks(d.judul_kegiatan) }}</td>
+          <td class="py-0.5 font-normal">{{ teks(d.judul_kegiatan) }}</td>
         </tr>
         <tr>
           <td class="py-0.5 align-top">Pekerjaan</td>
           <td class="w-4 py-0.5 align-top">:</td>
-          <td class="py-0.5 font-semibold">{{ teks(d.nama_pekerjaan) }}</td>
+          <td class="py-0.5 font-normal">{{ teks(d.nama_pekerjaan) }}</td>
         </tr>
         <tr>
           <td class="py-0.5 align-top">Lokasi</td>
@@ -118,7 +118,7 @@ const rupiah = (val) => {
         <tr>
           <td class="py-0.5 align-top">Progres Penyelesaian</td>
           <td class="w-4 py-0.5 align-top">:</td>
-          <td class="py-0.5 font-bold">{{ teks(d.persentase, '100') }}% (Selesai)</td>
+          <td class="py-0.5 font-normal">{{ teks(d.persentase, '100') }}% (Selesai)</td>
         </tr>
       </tbody>
     </table>

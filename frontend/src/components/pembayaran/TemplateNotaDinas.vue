@@ -40,7 +40,7 @@ const terbilangBayar = computed(() =>
     data-developer-id="Oultra29" style="font-family: 'Arial Narrow', Arial, sans-serif; font-size: 10pt;" class="w-full bg-white text-black leading-[1.42] select-text"
   >
     <!-- JUDUL NOTA DINAS -->
-    <div class="text-center font-bold tracking-[0.22em] uppercase mb-4">
+    <div class="text-center font-normal tracking-[0.22em] uppercase mb-4">
       N O T A &nbsp; D I N A S
     </div>
 
@@ -120,7 +120,7 @@ const terbilangBayar = computed(() =>
                     <tr>
                       <td class="w-32 py-0.5">Nama Perusahaan</td>
                       <td class="w-3 py-0.5">:</td>
-                      <td class="py-0.5 uppercase font-semibold">{{ d.nama_perusahaan || "-" }}</td>
+                      <td class="py-0.5 uppercase font-normal">{{ d.nama_perusahaan || "-" }}</td>
                     </tr>
                     <tr>
                       <td class="py-0.5">Nomor Kontrak</td>
@@ -135,7 +135,7 @@ const terbilangBayar = computed(() =>
                     <tr>
                       <td class="py-0.5">Nilai Kontrak</td>
                       <td class="py-0.5">:</td>
-                      <td class="py-0.5 font-semibold">Rp. &nbsp;&nbsp;&nbsp; {{ formatAngka(nilaiKontrak) }},00</td>
+                      <td class="py-0.5 font-normal">Rp. &nbsp;&nbsp;&nbsp; {{ formatAngka(nilaiKontrak) }},00</td>
                     </tr>
                   </tbody>
                 </table>
@@ -208,9 +208,9 @@ const terbilangBayar = computed(() =>
     <div class="flex justify-end pr-4 mt-8 break-inside-avoid">
       <div class="w-72 text-center">
         <div>Tanjung Balai Karimun, {{ formatDateLong(d.tanggal_nota_dinas || d.tanggal_surat) }}</div>
-        <div class="font-bold uppercase mt-1">PEJABAT PEMBUAT KOMITMEN</div>
+        <div class="font-normal uppercase mt-1">PEJABAT PEMBUAT KOMITMEN</div>
         <div class="h-14"></div>
-        <div class="font-bold underline uppercase">{{ d.nama_ppk || d.ppk_nama || "-" }}</div>
+        <div class="font-normal underline uppercase">{{ d.nama_ppk || d.ppk_nama || "-" }}</div>
         <div>NIP. {{ d.nip_ppk || d.ppk_nip || "-" }}</div>
       </div>
     </div>

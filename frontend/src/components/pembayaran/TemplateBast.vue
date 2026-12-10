@@ -47,10 +47,10 @@ const terbilangKontrak = computed(() =>
       <table class="w-full border-collapse border border-black mb-4">
         <tbody>
           <tr>
-            <td class="w-[46%] border border-black py-2 px-3 text-center font-bold uppercase align-middle">
+            <td class="w-[46%] border border-black py-2 px-3 text-center font-normal uppercase align-middle">
               KEGIATAN
             </td>
-            <td class="w-[54%] border border-black py-2 px-3 text-center font-bold uppercase align-middle">
+            <td class="w-[54%] border border-black py-2 px-3 text-center font-normal uppercase align-middle">
               BERITA ACARA SERAH TERIMA I (PEKERJAAN)
             </td>
           </tr>
@@ -95,10 +95,10 @@ const terbilangKontrak = computed(() =>
       <table class="w-full border-collapse mb-3">
         <tbody>
           <tr>
-            <td class="w-5 align-top font-semibold">I.</td>
+            <td class="w-5 align-top font-normal">I.</td>
             <td class="w-36 align-top">Nama</td>
             <td class="w-3 align-top">:</td>
-            <td class="font-semibold uppercase">{{ d.nama_ppk || d.ppk_nama || "-" }}</td>
+            <td class="font-normal uppercase">{{ d.nama_ppk || d.ppk_nama || "-" }}</td>
           </tr>
           <tr>
             <td></td>
@@ -118,7 +118,7 @@ const terbilangKontrak = computed(() =>
           <tr>
             <td></td>
             <td colspan="3" class="pt-0.5">
-              Selanjutnya disebut sebagai <span class="font-bold underline">PIHAK PERTAMA</span>
+              Selanjutnya disebut sebagai <span class="font-normal underline">PIHAK PERTAMA</span>
             </td>
           </tr>
         </tbody>
@@ -128,10 +128,10 @@ const terbilangKontrak = computed(() =>
       <table class="w-full border-collapse mb-3.5">
         <tbody>
           <tr>
-            <td class="w-5 align-top font-semibold">II.</td>
+            <td class="w-5 align-top font-normal">II.</td>
             <td class="w-36 align-top">Nama</td>
             <td class="w-3 align-top">:</td>
-            <td class="font-semibold uppercase">{{ d.nama_direktur || d.direktur_perusahaan || "-" }}</td>
+            <td class="font-normal uppercase">{{ d.nama_direktur || d.direktur_perusahaan || "-" }}</td>
           </tr>
           <tr>
             <td></td>
@@ -139,7 +139,7 @@ const terbilangKontrak = computed(() =>
             <td class="align-top">:</td>
             <td>
               <span>{{ d.jabatan_penyedia || d.jabatan_direktur || "Direktur" }}</span>
-              <span class="ml-4 uppercase font-semibold">{{ d.nama_perusahaan || "-" }}</span>
+              <span class="ml-4 uppercase font-normal">{{ d.nama_perusahaan || "-" }}</span>
             </td>
           </tr>
           <tr>
@@ -157,7 +157,7 @@ const terbilangKontrak = computed(() =>
           <tr>
             <td></td>
             <td colspan="3" class="pt-0.5">
-              Selanjutnya disebut sebagai <span class="font-bold underline">PIHAK KEDUA</span>
+              Selanjutnya disebut sebagai <span class="font-normal underline">PIHAK KEDUA</span>
             </td>
           </tr>
         </tbody>
@@ -166,14 +166,14 @@ const terbilangKontrak = computed(() =>
       <!-- REFERENSI BAKP -->
       <p class="mb-2.5 text-justify pl-5">
         Berdasarkan Berita Acara Kemajuan Pekerjaan Nomor:
-        <span class="font-semibold">{{ d.nomor_bakp || "........................................" }}</span>
-        tanggal : <span class="font-semibold">{{ formatDateLong(d.tanggal_bakp) }}</span>
+        <span class="font-normal">{{ d.nomor_bakp || "........................................" }}</span>
+        tanggal : <span class="font-normal">{{ formatDateLong(d.tanggal_bakp) }}</span>
         dengan ini menyatakan telah mengadakan Serah Terima I (Pertama) pekerjaan sebagai berikut:
       </p>
 
       <!-- PASAL - 1 -->
       <div class="pl-5 mb-3">
-        <div class="font-semibold mb-1">Pasal - 1</div>
+        <div class="font-normal mb-1">Pasal - 1</div>
         <div class="flex items-start gap-2 mb-1.5">
           <div class="w-4 shrink-0">1.</div>
           <div class="flex-1">
@@ -203,7 +203,7 @@ const terbilangKontrak = computed(() =>
                   <td class="py-0.5 align-top">Harga Borongan</td>
                   <td class="py-0.5 align-top">:</td>
                   <td class="py-0.5">
-                    <span class="font-semibold">Rp {{ formatAngka(nilaiKontrak) }}</span>
+                    <span class="font-normal">Rp {{ formatAngka(nilaiKontrak) }}</span>
                     <span class="italic ml-2">{{ terbilangKontrak }}</span>
                   </td>
                 </tr>
@@ -227,7 +227,7 @@ const terbilangKontrak = computed(() =>
 
       <!-- PASAL - 2 -->
       <div class="pl-5 mb-4">
-        <div class="font-semibold mb-1">Pasal - 2</div>
+        <div class="font-normal mb-1">Pasal - 2</div>
         <p class="mb-2 text-justify">
           Apabila terdapat Kerusakan - Kerusakan dan kekurangan pekerjaan dapat diselesaikan oleh Pihak Kedua selama masa
           pemeliharaan sesuai dengan Surat Perintah Kerja
@@ -242,17 +242,17 @@ const terbilangKontrak = computed(() =>
     <div class="grid grid-cols-2 gap-8 text-center mt-8 break-inside-avoid">
       <div>
         <div>PIHAK PERTAMA</div>
-        <div class="uppercase font-semibold">PEJABAT PEMBUAT KOMITMEN</div>
+        <div class="uppercase font-normal">PEJABAT PEMBUAT KOMITMEN</div>
         <div class="h-14"></div>
-        <div class="font-bold underline uppercase">{{ d.nama_ppk || d.ppk_nama || "-" }}</div>
+        <div class="font-normal underline uppercase">{{ d.nama_ppk || d.ppk_nama || "-" }}</div>
         <div>Nip. {{ d.nip_ppk || d.ppk_nip || "-" }}</div>
       </div>
 
       <div>
         <div>PIHAK KEDUA</div>
-        <div class="uppercase font-semibold">{{ d.nama_perusahaan || "" }}</div>
+        <div class="uppercase font-normal">{{ d.nama_perusahaan || "" }}</div>
         <div class="h-14"></div>
-        <div class="font-bold underline uppercase">{{ d.nama_direktur || d.direktur_perusahaan || "-" }}</div>
+        <div class="font-normal underline uppercase">{{ d.nama_direktur || d.direktur_perusahaan || "-" }}</div>
         <div>{{ d.jabatan_penyedia || d.jabatan_direktur || "Direktur" }}</div>
       </div>
     </div>

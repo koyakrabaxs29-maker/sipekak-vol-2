@@ -41,7 +41,7 @@ const terbilangBayar = computed(() =>
     data-developer-id="Oultra29" style="font-family: 'Arial Narrow', Arial, sans-serif; font-size: 10pt;" class="w-full bg-white text-black leading-[1.38] select-text"
   >
     <!-- JUDUL -->
-    <div class="text-center font-bold uppercase tracking-wide mb-5">
+    <div class="text-center font-normal uppercase tracking-wide mb-5">
       DAFTAR PERINCIAN PENGGUNAAN BT
     </div>
 
@@ -77,7 +77,7 @@ const terbilangBayar = computed(() =>
           <td class="pt-2 pb-0.5 align-top">Sebesar</td>
           <td class="pt-2 pb-0.5 align-top">:</td>
           <td class="pt-2 pb-0.5">
-            <div class="font-bold">Rp. &nbsp;&nbsp;&nbsp; {{ formatAngka(nilaiBayar) }}</div>
+            <div class="font-normal">Rp. &nbsp;&nbsp;&nbsp; {{ formatAngka(nilaiBayar) }}</div>
             <div class="italic">{{ terbilangBayar }}</div>
           </td>
         </tr>
@@ -100,7 +100,7 @@ const terbilangBayar = computed(() =>
     <!-- TABEL RINCIAN PENGGUNAAN UANG KAS -->
     <table class="w-full border-collapse border border-black mb-3">
       <thead>
-        <tr class="font-bold text-center">
+        <tr class="font-normal text-center">
           <th class="border border-black px-1.5 py-1.5 w-8">No</th>
           <th class="border border-black px-2 py-1.5 w-32">Kode Rekening</th>
           <th class="border border-black px-3 py-1.5">PERINCIAN RENCANA PENGGUNAAN UANG KAS</th>
@@ -126,7 +126,7 @@ const terbilangBayar = computed(() =>
             <div>
               <div class="flex justify-between max-w-xs">
                 <span>- Biaya Termyn</span>
-                <span class="font-semibold">{{ persen }}%</span>
+                <span class="font-normal">{{ persen }}%</span>
               </div>
               <div>( Rp. &nbsp; {{ formatAngka(nilaiKontrak) }} &nbsp; x &nbsp; {{ persen }}% )</div>
             </div>
@@ -144,12 +144,12 @@ const terbilangBayar = computed(() =>
           </td>
           <td class="border-x border-black px-2.5 py-3 align-top text-right">
             <div class="mt-9">Rp. {{ formatAngka(nilaiBayar) }}</div>
-            <div class="mt-7 font-semibold">Rp. {{ formatAngka(nilaiBayar) }}</div>
+            <div class="mt-7 font-normal">Rp. {{ formatAngka(nilaiBayar) }}</div>
           </td>
         </tr>
       </tbody>
       <tfoot>
-        <tr class="border-t border-black font-bold">
+        <tr class="border-t border-black font-normal">
           <td colspan="3" class="border border-black px-2 py-1 text-center">JUMLAH</td>
           <td class="border border-black px-2.5 py-1 text-right">{{ formatAngka(nilaiBayar) }}</td>
         </tr>
@@ -170,7 +170,7 @@ const terbilangBayar = computed(() =>
         <div>Dan Penataan Ruang Kab. Karimun Selaku Atasan Langsung</div>
         <div>Bendahara Pengeluaran Pembantu</div>
         <div class="h-14"></div>
-        <div class="font-bold underline uppercase">{{ d.nama_pa_kpa || d.nama_ppk || "-" }}</div>
+        <div class="font-normal underline uppercase">{{ d.nama_pa_kpa || d.nama_ppk || "-" }}</div>
         <div>NIP. {{ d.nip_pa_kpa || d.nip_ppk || "-" }}</div>
       </div>
 
@@ -178,7 +178,7 @@ const terbilangBayar = computed(() =>
         <div class="h-4"></div>
         <div>Bendahara Pengeluaran Pembantu</div>
         <div class="h-[68px]"></div>
-        <div class="font-bold underline uppercase">{{ d.nama_bendahara || "-" }}</div>
+        <div class="font-normal underline uppercase">{{ d.nama_bendahara || "-" }}</div>
         <div>NIP. {{ d.nip_bendahara || "-" }}</div>
       </div>
     </div>

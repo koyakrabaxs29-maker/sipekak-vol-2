@@ -44,7 +44,7 @@ const isAktif = (doc, activeId) => {
       <div class="flex items-center justify-between gap-1 w-full">
         <span
           :class="[
-            'px-1.5 py-[1px] rounded text-[8.5px] font-mono font-extrabold uppercase tracking-wider truncate',
+            'px-1.5 py-[1px] rounded text-[8.5px] font-mono font-medium uppercase tracking-normal truncate',
             isAktif(doc, activeDocId)
               ? 'bg-gradient-to-r from-teal-600 to-cyan-600 text-white'
               : 'bg-teal-900/35 text-cyan-100 border border-white/20',
@@ -56,7 +56,7 @@ const isAktif = (doc, activeId) => {
         <span
           v-if="doc.kondisional"
           :class="[
-            'px-1 py-[1px] rounded text-[7.5px] font-extrabold uppercase tracking-tight shrink-0',
+            'px-1 py-[1px] rounded text-[7.5px] font-medium uppercase tracking-tight shrink-0',
             isAktif(doc, activeDocId)
               ? 'bg-amber-100 text-amber-800 border border-amber-300'
               : 'bg-amber-300/20 text-amber-200 border border-amber-200/40',
@@ -73,7 +73,7 @@ const isAktif = (doc, activeId) => {
       <div class="w-full min-w-0">
         <div
           :class="[
-            'text-[10px] font-extrabold leading-tight truncate',
+            'text-[10px] font-medium leading-tight truncate',
             isAktif(doc, activeDocId) ? 'text-teal-950' : 'text-white',
           ]"
         >

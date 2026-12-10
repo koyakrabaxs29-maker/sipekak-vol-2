@@ -62,16 +62,16 @@ const terbilangBayar = computed(() =>
           />
         </div>
         <div class="flex-1 text-center pr-6">
-          <div class="font-bold uppercase tracking-wide leading-tight">
+          <div class="font-normal uppercase tracking-wide leading-tight">
             PEMERINTAH KABUPATEN KARIMUN
           </div>
-          <div class="font-extrabold uppercase tracking-wide leading-tight">
+          <div class="font-medium uppercase tracking-wide leading-tight">
             DINAS PEKERJAAN UMUM DAN PENATAAN RUANG
           </div>
           <div class="leading-tight mt-0.5">
             Jalan Jenderal Sudirman Komplek Perkantoran Gedung Gunung Jantan Lantai II, Kode Pos 29631
           </div>
-          <div class="font-bold uppercase tracking-wider leading-tight">
+          <div class="font-normal uppercase tracking-normal leading-tight">
             TANJUNG BALAI KARIMUN
           </div>
         </div>
@@ -80,17 +80,17 @@ const terbilangBayar = computed(() =>
 
       <!-- JUDUL & NOMOR -->
       <div class="text-center mb-2.5">
-        <div class="font-bold underline uppercase tracking-wide">
+        <div class="font-normal underline uppercase tracking-wide">
           BERITA ACARA PEMBAYARAN
         </div>
         <div class="mt-0.5">
-          NOMOR : <span class="font-semibold">{{ d.nomor_bap || "-" }}</span>
+          NOMOR : <span class="font-normal">{{ d.nomor_bap || "-" }}</span>
         </div>
       </div>
 
       <!-- BAGIAN I -->
       <div class="flex items-start gap-2 mb-2.5">
-        <div class="w-4 shrink-0 font-bold">I</div>
+        <div class="w-4 shrink-0 font-normal">I</div>
         <div class="flex-1">
           <p class="mb-1.5 text-justify">
             Pada hari ini, {{ d.hari_bap || ".........." }} tanggal
@@ -105,7 +105,7 @@ const terbilangBayar = computed(() =>
               <tr>
                 <td class="w-36 py-0.5 align-top">NAMA</td>
                 <td class="w-3 py-0.5 align-top">:</td>
-                <td class="py-0.5 font-semibold uppercase">{{ d.nama_ppk || d.ppk_nama || "-" }}</td>
+                <td class="py-0.5 font-normal uppercase">{{ d.nama_ppk || d.ppk_nama || "-" }}</td>
               </tr>
               <tr>
                 <td class="py-0.5 align-top">NIP</td>
@@ -126,7 +126,7 @@ const terbilangBayar = computed(() =>
               </tr>
               <tr>
                 <td colspan="3" class="pt-0.5">
-                  Selanjutnya disebut sebagai <span class="font-bold underline">PIHAK PERTAMA</span>
+                  Selanjutnya disebut sebagai <span class="font-normal underline">PIHAK PERTAMA</span>
                 </td>
               </tr>
             </tbody>
@@ -138,14 +138,14 @@ const terbilangBayar = computed(() =>
               <tr>
                 <td class="w-36 py-0.5 align-top">NAMA</td>
                 <td class="w-3 py-0.5 align-top">:</td>
-                <td class="py-0.5 font-semibold uppercase">{{ d.nama_direktur || d.direktur_perusahaan || "-" }}</td>
+                <td class="py-0.5 font-normal uppercase">{{ d.nama_direktur || d.direktur_perusahaan || "-" }}</td>
               </tr>
               <tr>
                 <td class="py-0.5 align-top">JABATAN</td>
                 <td class="py-0.5 align-top">:</td>
                 <td class="py-0.5">
                   <span>{{ d.jabatan_penyedia || d.jabatan_direktur || "Direktur" }}</span>
-                  <span class="ml-4 uppercase font-semibold">{{ d.nama_perusahaan || "-" }}</span>
+                  <span class="ml-4 uppercase font-normal">{{ d.nama_perusahaan || "-" }}</span>
                 </td>
               </tr>
               <tr>
@@ -155,7 +155,7 @@ const terbilangBayar = computed(() =>
               </tr>
               <tr>
                 <td colspan="3" class="pt-0.5">
-                  Selanjutnya disebut sebagai <span class="font-bold underline">PIHAK KEDUA</span>
+                  Selanjutnya disebut sebagai <span class="font-normal underline">PIHAK KEDUA</span>
                 </td>
               </tr>
             </tbody>
@@ -165,9 +165,9 @@ const terbilangBayar = computed(() =>
 
       <!-- BAGIAN II -->
       <div class="flex items-start gap-2 mb-2.5">
-        <div class="w-4 shrink-0 font-bold">II</div>
+        <div class="w-4 shrink-0 font-normal">II</div>
         <div class="flex-1">
-          <div class="font-semibold mb-1">Berdasarkan:</div>
+          <div class="font-normal mb-1">Berdasarkan:</div>
 
           <table class="w-full border-collapse mb-2">
             <tbody>
@@ -200,7 +200,7 @@ const terbilangBayar = computed(() =>
                 <td class="align-top">Nilai SPK</td>
                 <td class="align-top">:</td>
                 <td>
-                  <div class="font-semibold">Rp {{ formatAngka(nilaiKontrak) }}</div>
+                  <div class="font-normal">Rp {{ formatAngka(nilaiKontrak) }}</div>
                   <div class="italic">{{ terbilangKontrak }}</div>
                 </td>
               </tr>
@@ -214,7 +214,7 @@ const terbilangBayar = computed(() =>
           </table>
 
           <!-- REFERENSI BERITA ACARA -->
-          <div class="font-semibold mb-1">Berdasarkan:</div>
+          <div class="font-normal mb-1">Berdasarkan:</div>
           <table class="w-full border-collapse mb-2.5">
             <tbody>
               <tr>
@@ -257,19 +257,19 @@ const terbilangBayar = computed(() =>
           </table>
 
           <!-- DIBAYARKAN KEPADA -->
-          <div class="font-semibold mb-1">Dibayarkan Kepada :</div>
+          <div class="font-normal mb-1">Dibayarkan Kepada :</div>
           <table class="w-full border-collapse">
             <tbody>
               <tr>
                 <td class="w-36 py-0.5 align-top">NAMA</td>
                 <td class="w-3 py-0.5 align-top">:</td>
-                <td class="py-0.5 font-semibold uppercase">{{ d.nama_direktur || d.direktur_perusahaan || "-" }}</td>
+                <td class="py-0.5 font-normal uppercase">{{ d.nama_direktur || d.direktur_perusahaan || "-" }}</td>
               </tr>
               <tr>
                 <td class="py-0.5 align-top">JUMLAH PEMBAYARAN</td>
                 <td class="py-0.5 align-top">:</td>
                 <td class="py-0.5">
-                  <div class="font-bold">Rp {{ formatAngka(nilaiBayar) }}</div>
+                  <div class="font-normal">Rp {{ formatAngka(nilaiBayar) }}</div>
                   <div class="italic">{{ terbilangBayar }}</div>
                 </td>
               </tr>
@@ -308,17 +308,17 @@ const terbilangBayar = computed(() =>
     <div class="grid grid-cols-2 gap-8 text-center mt-8 break-inside-avoid">
       <div>
         <div>PIHAK PERTAMA</div>
-        <div class="uppercase font-semibold">PEJABAT PEMBUAT KOMITMEN</div>
+        <div class="uppercase font-normal">PEJABAT PEMBUAT KOMITMEN</div>
         <div class="h-14"></div>
-        <div class="font-bold underline uppercase">{{ d.nama_ppk || d.ppk_nama || "-" }}</div>
+        <div class="font-normal underline uppercase">{{ d.nama_ppk || d.ppk_nama || "-" }}</div>
         <div>Nip. {{ d.nip_ppk || d.ppk_nip || "-" }}</div>
       </div>
 
       <div>
         <div>PIHAK KEDUA</div>
-        <div class="uppercase font-semibold">{{ d.nama_perusahaan || "-" }}</div>
+        <div class="uppercase font-normal">{{ d.nama_perusahaan || "-" }}</div>
         <div class="h-14"></div>
-        <div class="font-bold underline uppercase">{{ d.nama_direktur || d.direktur_perusahaan || "-" }}</div>
+        <div class="font-normal underline uppercase">{{ d.nama_direktur || d.direktur_perusahaan || "-" }}</div>
         <div>{{ d.jabatan_penyedia || d.jabatan_direktur || "Direktur" }}</div>
       </div>
     </div>
