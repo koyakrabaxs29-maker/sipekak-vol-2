@@ -542,14 +542,10 @@ const handlePrint = () => {
                 <span
                   class="px-2.5 py-0.5 rounded-full bg-cyan-600/10 border border-cyan-500/30 text-[10px] font-medium text-cyan-800"
                 >
-                  {{ filteredPembayaran.length }} dari
-                  {{ daftarPembayaran.length }} Paket
+                  
                 </span>
               </div>
-              <p class="text-[11px] text-teal-700/80 mt-0.5">
-                Klik nama pekerjaan untuk Pratinjau Dokumen, Edit, atau Hapus.
-                Baris aktif otomatis tampil pada lembar kertas di bawah.
-              </p>
+              
             </div>
           </div>
 
@@ -693,11 +689,7 @@ const handlePrint = () => {
                     >
                       SPK: {{ item.nomor_spk || item.nomor_kontrak }}
                     </span>
-                    <span
-                      class="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 font-normal"
-                    >
-                      Progres {{ item.persentase ?? 100 }}%
-                    </span>
+                    
                   </div>
 
                   <!-- Menu Aksi Inline -->
