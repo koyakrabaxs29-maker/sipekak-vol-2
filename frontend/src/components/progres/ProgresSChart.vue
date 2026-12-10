@@ -1,31 +1,27 @@
 <script setup>
 /**
-- Komponen Grafik Kurva S Time Schedule (Realisasi vs Target) - SIPeKaK Bidang SDA DPUPR Kabupaten Karimun
+- Komponen Grafik Realisasi & Persentase Serapan Progres Keuangan - SIPeKaK Bidang SDA DPUPR Kabupaten Karimun
 - Tema Segar Sumber Daya Air (Frosted Aqua Glass Card, Zero Navy Blue)
 - Developer ID / Signature: Oultra29
  */
-import { Line } from "vue-chartjs";
+import { Bar } from "vue-chartjs";
 import {
   Chart as ChartJS,
   CategoryScale,
   LinearScale,
-  PointElement,
-  LineElement,
+  BarElement,
   Title,
   Tooltip,
-  Legend,
-  Filler
+  Legend
 } from "chart.js";
 
 ChartJS.register(
   CategoryScale,
   LinearScale,
-  PointElement,
-  LineElement,
+  BarElement,
   Title,
   Tooltip,
-  Legend,
-  Filler
+  Legend
 );
 
 defineProps({
@@ -51,17 +47,17 @@ defineProps({
       <div class="flex items-center space-x-2.5">
         <span class="w-2.5 h-2.5 rounded-full bg-teal-500 inline-block"></span>
         <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-teal-950">
-          Time Schedule Kurva-S (Realisasi vs Target)
+          Grafik Realisasi &amp; Persentase Serapan Keuangan (%)
         </h3>
       </div>
       <span
         class="text-[11px] font-bold text-cyan-800 bg-cyan-50 px-3 py-1 rounded-full border border-cyan-200"
       >
-        Bidang Sumber Daya Air &bull; DPUPR Karimun
+        Sumber Otomatis Pembayaran &bull; DPUPR Karimun
       </span>
     </div>
     <div class="h-72 w-full">
-      <Line :data="chartData" :options="chartOptions" />
+      <Bar :data="chartData" :options="chartOptions" />
     </div>
   </div>
 </template>

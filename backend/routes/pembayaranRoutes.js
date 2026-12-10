@@ -1,5 +1,5 @@
 /**
-- Pembayaran Routes (Terintegrasi Kegiatan & Master DPA SIPD) - SIPeKaK SDA DPUPR Karimun
+- Pembayaran Routes (Terintegrasi Kegiatan, Master DPA SIPD & Progres Keuangan Otomatis)
 - Developer ID: Oultra29
  */
 const express = require('express');
@@ -12,6 +12,12 @@ router.use(verifyToken);
 router.use(validateBusinessPayload);
 const { PrismaClient } = require('@prisma/client');
 const db = new PrismaClient();
+
+const toNumber = (val, fallback = 0) => {
+  if (val === null || val === undefined || val === '') return fallback;
+  const n = Number(val);
+  return Number.isFinite(n) ? n : fallback;
+};
 
 const formatPembayaranRow = (row) => {
   if (!row) return row;
@@ -36,15 +42,16 @@ const formatPembayaranRow = (row) => {
     sub_kegiatan: keg.sub_kegiatan || dok.sub_kegiatan || '-',
     penyedia_jasa: penyediaVal,
     nama_perusahaan: penyediaVal,
-    nilai_kontrak: Number(keg.nilai_kontrak ?? dok.nilai_kontrak ?? 0),
-    pagu_anggaran: Number(dpa.pagu_aktif ?? keg.pagu_anggaran ?? dok.pagu_anggaran ?? 0),
+    nilai_kontrak: toNumber(keg.nilai_kontrak ?? dok.nilai_kontrak, 0),
+    pagu_anggaran: toNumber(dpa.pagu_aktif ?? keg.pagu_anggaran ?? dok.pagu_anggaran, 0),
     nomor_kontrak: keg.nomor_kontrak || dok.nomor_kontrak || dok.nomor_spk || '',
     tanggal_kontrak: keg.tanggal_kontrak || dok.tanggal_kontrak || dok.tanggal_spk || '',
     lokasi: keg.lokasi || dok.lokasi || dok.lokasi_pekerjaan || '',
-    jumlah_pembayaran: Number(
-      row.nilai_pembayaran ?? row.nilai_bruto ?? dok.jumlah_pembayaran ?? 0
+    jumlah_pembayaran: toNumber(
+      row.nilai_pembayaran ?? row.nilai_bruto ?? dok.jumlah_pembayaran,
+      0
     ),
-    persentase: Number(dok.persentase ?? 100),
+    persentase: toNumber(dok.persentase, 100),
     nomor_bakp: dok.nomor_bakp || '',
     nomor_bast: dok.nomor_bast || '',
     nomor_dpa: dpa.nomor_dpa || dok.nomor_dpa || dok.nomor_dppa || '',
@@ -56,6 +63,100 @@ const formatPembayaranRow = (row) => {
     sumber_dana: dpa.sumber_dana || keg.sumber_dana || dok.sumber_dana || 'APBD',
     tahun_anggaran: dpa.tahun_anggaran || keg.tahun_anggaran || dok.tahun_anggaran || 2026,
   };
+};
+
+// Sinkronisasi otomatis realisasi pembayaran ke tabel progres (khusus Progres Keuangan)
+const syncProgresKeuanganFromPembayaran = async (kegiatanId) => {
+  const idNum = Number(kegiatanId);
+  if (!Number.isInteger(idNum) || idNum <= 0) return null;
+
+  const keg = await db.kegiatan.findUnique({
+    where: { id: idNum },
+    include: { sipd_dpa: true },
+  });
+  if (!keg) return null;
+
+  const listBayar = await db.pembayaran.findMany({
+    where: { kegiatan_id: idNum },
+    orderBy: { id: 'desc' },
+  });
+
+  const totalRealisasiKeuangan = listBayar.reduce((acc, row) => {
+    const nominal = toNumber(row.nilai_pembayaran ?? row.nilai_bruto ?? row.nilai_netto, 0);
+    return acc + nominal;
+  }, 0);
+
+  const paguAcuan = toNumber(
+    keg.sipd_dpa?.pagu_aktif ?? keg.pagu_anggaran ?? keg.nilai_kontrak,
+    0
+  );
+  const persenSerapan =
+    paguAcuan > 0
+      ? Number(Math.min((totalRealisasiKeuangan / paguAcuan) * 100, 999.99).toFixed(2))
+      : 0;
+
+  const latestBayar = listBayar[0] || null;
+  const namaPekerjaan = keg.pekerjaan || keg.nama_kegiatan || 'Paket Pekerjaan SDA';
+  const tanggalLaporan =
+    latestBayar?.tanggal_bayar ||
+    latestBayar?.tanggal_bap ||
+    new Date().toISOString().split('T')[0];
+
+  const adaLunas = listBayar.some((r) =>
+    String(r.status_bayar || '').toLowerCase().includes('lunas')
+  );
+  const statusKeuangan =
+    listBayar.length === 0
+      ? 'Belum Ada Pembayaran'
+      : adaLunas || persenSerapan >= 100
+      ? 'Terealisasi / Lunas'
+      : 'Dalam Proses Bayar';
+
+  const terminLabel =
+    latestBayar?.termin ||
+    (listBayar.length > 0 ? `Pembayaran (${listBayar.length}x)` : '-');
+  const keteranganKeuangan =
+    listBayar.length === 0
+      ? 'Belum terdapat data pembayaran untuk paket ini.'
+      : `Otomatis dari Pembayaran (${listBayar.length} transaksi) • ${terminLabel} • Serapan ${persenSerapan}%`;
+
+  const existing = await db.progres.findFirst({
+    where: { kegiatan_id: idNum },
+    orderBy: { id: 'asc' },
+  });
+
+  const progresData = {
+    kegiatan_id: idNum,
+    pekerjaan: namaPekerjaan,
+    minggu_ke: listBayar.length > 0 ? listBayar.length : 1,
+    termin: terminLabel,
+    target_rencana: paguAcuan,
+    periode_awal: tanggalLaporan,
+    periode_akhir: tanggalLaporan,
+    tanggal_laporan: tanggalLaporan,
+    status: statusKeuangan,
+    keterangan: keteranganKeuangan,
+    uraian_pekerjaan: JSON.stringify({
+      source: 'PEMBAYARAN_OTOMATIS',
+      pagu_anggaran: paguAcuan,
+      realisasi_keuangan: totalRealisasiKeuangan,
+      persentase_keuangan: persenSerapan,
+      jumlah_transaksi: listBayar.length,
+      status_bayar_terakhir: latestBayar?.status_bayar || '-',
+      developer_id: 'Oultra29',
+    }),
+  };
+
+  if (existing) {
+    return db.progres.update({
+      where: { id: existing.id },
+      data: progresData,
+    });
+  }
+
+  return db.progres.create({
+    data: progresData,
+  });
 };
 
 // GET: Ambil hanya data pembayaran yang paket kegiatannya masih aktif & tertaut DPA SIPD
@@ -90,7 +191,7 @@ router.get('/', async (req, res) => {
   }
 });
 
-// POST: Tambah data pembayaran lengkap dengan dokumen_data
+// POST: Tambah data pembayaran lengkap dengan dokumen_data & sinkron Progres Keuangan
 router.post('/', async (req, res) => {
   try {
     const b = req.body || {};
@@ -102,10 +203,10 @@ router.post('/', async (req, res) => {
       });
     }
 
-    const nilaiBayar = Number(b.jumlah_pembayaran ?? b.nilai_pembayaran ?? b.nilai_bruto ?? 0);
-    const potonganPpn = Number(b.potongan_ppn ?? 0);
-    const potonganPph = Number(b.potongan_pph ?? 0);
-    const nilaiNetto = Number(b.nilai_netto ?? Math.max(0, nilaiBayar - potonganPpn - potonganPph));
+    const nilaiBayar = toNumber(b.jumlah_pembayaran ?? b.nilai_pembayaran ?? b.nilai_bruto, 0);
+    const potonganPpn = toNumber(b.potongan_ppn, 0);
+    const potonganPph = toNumber(b.potongan_pph, 0);
+    const nilaiNetto = toNumber(b.nilai_netto, Math.max(0, nilaiBayar - potonganPpn - potonganPph));
     const detailData = b.detail_data || b.dokumen_data || b;
 
     const newPembayaran = await db.pembayaran.create({
@@ -132,9 +233,11 @@ router.post('/', async (req, res) => {
       },
     });
 
+    await syncProgresKeuanganFromPembayaran(kegiatanId);
+
     res.status(201).json({
       success: true,
-      message: 'Data pembayaran berhasil disimpan dan disinkronkan dengan DPA/RKA.',
+      message: 'Data pembayaran berhasil disimpan dan progres keuangan otomatis diperbarui.',
       developer: 'Oultra29',
       data: formatPembayaranRow(newPembayaran),
     });
@@ -144,22 +247,28 @@ router.post('/', async (req, res) => {
   }
 });
 
-// PUT: Perbarui data pembayaran
+// PUT: Perbarui data pembayaran & sinkron Progres Keuangan
 router.put('/:id', async (req, res) => {
   try {
     const id = Number(req.params.id);
     const b = req.body || {};
 
-    const nilaiBayar = Number(b.jumlah_pembayaran ?? b.nilai_pembayaran ?? b.nilai_bruto ?? 0);
-    const potonganPpn = Number(b.potongan_ppn ?? 0);
-    const potonganPph = Number(b.potongan_pph ?? 0);
-    const nilaiNetto = Number(b.nilai_netto ?? Math.max(0, nilaiBayar - potonganPpn - potonganPph));
+    const existingBayar = await db.pembayaran.findUnique({ where: { id } });
+    if (!existingBayar) {
+      return res.status(404).json({ success: false, message: 'Data pembayaran tidak ditemukan.' });
+    }
+
+    const targetKegiatanId = b.kegiatan_id ? Number(b.kegiatan_id) : existingBayar.kegiatan_id;
+    const nilaiBayar = toNumber(b.jumlah_pembayaran ?? b.nilai_pembayaran ?? b.nilai_bruto, 0);
+    const potonganPpn = toNumber(b.potongan_ppn, 0);
+    const potonganPph = toNumber(b.potongan_pph, 0);
+    const nilaiNetto = toNumber(b.nilai_netto, Math.max(0, nilaiBayar - potonganPpn - potonganPph));
     const detailData = b.detail_data || b.dokumen_data || b;
 
     const updated = await db.pembayaran.update({
       where: { id },
       data: {
-        ...(b.kegiatan_id ? { kegiatan_id: Number(b.kegiatan_id) } : {}),
+        ...(b.kegiatan_id ? { kegiatan_id: targetKegiatanId } : {}),
         termin: b.termin || (b.persentase ? `Termin (${b.persentase}%)` : 'Termin 100%'),
         nomor_bap: b.nomor_bap || null,
         tanggal_bap: b.tanggal_bap || null,
@@ -181,9 +290,14 @@ router.put('/:id', async (req, res) => {
       },
     });
 
+    await syncProgresKeuanganFromPembayaran(targetKegiatanId);
+    if (existingBayar.kegiatan_id && existingBayar.kegiatan_id !== targetKegiatanId) {
+      await syncProgresKeuanganFromPembayaran(existingBayar.kegiatan_id);
+    }
+
     res.json({
       success: true,
-      message: 'Data pembayaran berhasil diperbarui.',
+      message: 'Data pembayaran diperbarui dan progres keuangan otomatis disinkronkan.',
       developer: 'Oultra29',
       data: formatPembayaranRow(updated),
     });
@@ -193,14 +307,20 @@ router.put('/:id', async (req, res) => {
   }
 });
 
-// DELETE: Hapus data pembayaran
+// DELETE: Hapus data pembayaran & sinkron ulang Progres Keuangan
 router.delete('/:id', async (req, res) => {
   try {
     const id = Number(req.params.id);
+    const existingBayar = await db.pembayaran.findUnique({ where: { id } });
     await db.pembayaran.delete({ where: { id } });
+
+    if (existingBayar?.kegiatan_id) {
+      await syncProgresKeuanganFromPembayaran(existingBayar.kegiatan_id);
+    }
+
     res.json({
       success: true,
-      message: 'Data pembayaran berhasil dihapus.',
+      message: 'Data pembayaran dihapus dan progres keuangan otomatis diperbarui.',
       developer: 'Oultra29',
     });
   } catch (err) {
@@ -217,6 +337,3 @@ router.delete('/:id', async (req, res) => {
 });
 
 module.exports = router;
-
-
-

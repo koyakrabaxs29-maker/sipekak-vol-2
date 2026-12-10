@@ -1,7 +1,7 @@
 <script setup>
 /**
-- Halaman Monitoring Capaian Progres - SIPeKaK Bidang SDA DPUPR Kabupaten Karimun
-- Tema Segar Sumber Daya Air (Full-Bleed & Aqua Kurva-S, Zero Navy Blue)
+- Halaman Monitoring Progres Keuangan (Otomatis dari Pembayaran) - SIPeKaK Bidang SDA DPUPR Kabupaten Karimun
+- Tema Segar Sumber Daya Air (Full-Bleed & Aqua Keuangan, Zero Navy Blue)
 - Developer ID / Signature: Oultra29
  */
 import { ref, computed, onMounted } from "vue";
@@ -23,12 +23,26 @@ const activeStatusTab = ref("Semua");
 const filterMingguAwal = ref("");
 const filterMingguAkhir = ref("");
 
+const formatRupiah = (val) => {
+  const num = Number(val) || 0;
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    maximumFractionDigits: 0
+  }).format(num);
+};
+
 const fetchProgres = async () => {
   try {
     loading.value = true;
     errorMessage.value = "";
     const response = await fetch("https://sipekak-vol-2.vercel.app/api/progres", {
-      headers: { "X-Developer": "Oultra29", ...(localStorage.getItem("token") ? { Authorization: `Bearer ${localStorage.getItem("token")}` } : {}) }
+      headers: {
+        "X-Developer": "Oultra29",
+        ...(localStorage.getItem("token")
+          ? { Authorization: `Bearer ${localStorage.getItem("token")}` }
+          : {})
+      }
     });
     const result = await response.json();
     if (result?.success && Array.isArray(result.data)) {
@@ -37,10 +51,10 @@ const fetchProgres = async () => {
       progresList.value = result;
     } else {
       progresList.value = [];
-      errorMessage.value = result?.message || "Gagal memuat data progres.";
+      errorMessage.value = result?.message || "Gagal memuat data progres keuangan.";
     }
   } catch (err) {
-    console.error("[Oultra29] Fetch Progres Error:", err);
+    console.error("[Oultra29] Fetch Progres Keuangan Error:", err);
     errorMessage.value = "Terjadi kesalahan koneksi ke server.";
   } finally {
     loading.value = false;
@@ -62,63 +76,54 @@ const filteredProgresList = computed(() => {
       !searchQuery.value.trim() ||
       nama.includes(searchQuery.value.trim().toLowerCase());
 
-    const statusItem = item.status || "Dalam Proses";
+    const statusItem = item.status || "Dalam Proses Bayar";
     const cocokStatus =
       activeStatusTab.value === "Semua" || statusItem === activeStatusTab.value;
 
-    const minggu = Number(item.minggu_ke || 1);
+    const urutan = Number(item.minggu_ke || item.jumlah_transaksi || 1);
     const minM =
       filterMingguAwal.value !== "" ? Number(filterMingguAwal.value) : null;
     const maxM =
       filterMingguAkhir.value !== "" ? Number(filterMingguAkhir.value) : null;
-    const cocokMin = minM === null || Number.isNaN(minM) || minggu >= minM;
-    const cocokMax = maxM === null || Number.isNaN(maxM) || minggu <= maxM;
+    const cocokMin = minM === null || Number.isNaN(minM) || urutan >= minM;
+    const cocokMax = maxM === null || Number.isNaN(maxM) || urutan <= maxM;
 
     return cocokCari && cocokStatus && cocokMin && cocokMax;
   });
 });
 
-// Data Grafik Kurva-S (Realisasi vs Target - Palet Segar Sumber Daya Air)
+const ringkasanKeuangan = computed(() => {
+  const rows = filteredProgresList.value;
+  const totalPagu = rows.reduce((s, r) => s + (Number(r.pagu_anggaran) || 0), 0);
+  const totalRealisasi = rows.reduce((s, r) => s + (Number(r.realisasi_keuangan) || 0), 0);
+  const totalSisa = Math.max(0, totalPagu - totalRealisasi);
+  const rataSerapan =
+    totalPagu > 0
+      ? Number(Math.min((totalRealisasi / totalPagu) * 100, 100).toFixed(2))
+      : 0;
+  return { totalPagu, totalRealisasi, totalSisa, rataSerapan };
+});
+
 const chartData = computed(() => {
-  const sorted = [...filteredProgresList.value].sort(
-    (a, b) => Number(a.minggu_ke || 0) - Number(b.minggu_ke || 0)
-  );
-  const labels = sorted.map((item, idx) =>
-    item.minggu_ke ? `Minggu ${item.minggu_ke}` : `Data ${idx + 1}`
-  );
-  const targetValues = sorted.map((item, idx) => {
-    const minggu = Number(item.minggu_ke) || idx + 1;
-    return Number(Math.min((minggu / 12) * 100, 100).toFixed(1));
+  const rows = filteredProgresList.value.slice(0, 12);
+  const labels = rows.map((item, idx) => {
+    const label = item.pekerjaan || item.nama_kegiatan || `Paket ${idx + 1}`;
+    return label.length > 26 ? `${label.slice(0, 26)}...` : label;
   });
-  const realisasiValues = sorted.map((item) =>
-    Number(item.realisasi_fisik ?? item.progres_fisik ?? 0)
+  const serapanValues = rows.map((item) =>
+    Number(item.persentase_keuangan ?? 0)
   );
 
   return {
     labels,
     datasets: [
       {
-        label: "Target Rencana (%)",
-        data: targetValues,
-        borderColor: "#d97706",
-        backgroundColor: "rgba(217, 119, 6, 0.12)",
-        borderDash: [6, 4],
-        borderWidth: 2.5,
-        pointRadius: 4,
-        pointBackgroundColor: "#d97706",
-        tension: 0.3,
-        fill: false
-      },
-      {
-        label: "Realisasi Fisik (%)",
-        data: realisasiValues,
-        borderColor: "#0d9488",
-        backgroundColor: "rgba(20, 184, 166, 0.16)",
-        borderWidth: 3,
-        pointRadius: 5,
-        pointBackgroundColor: "#0d9488",
-        tension: 0.3,
-        fill: true
+        label: "Serapan Keuangan (%)",
+        data: serapanValues,
+        backgroundColor: "rgba(13, 148, 136, 0.72)",
+        borderColor: "#0f766e",
+        borderWidth: 1.5,
+        borderRadius: 8
       }
     ]
   };
@@ -127,7 +132,6 @@ const chartData = computed(() => {
 const chartOptions = computed(() => ({
   responsive: true,
   maintainAspectRatio: false,
-  interaction: { mode: "index", intersect: false },
   plugins: {
     legend: {
       labels: { color: "#134e4a", font: { size: 11, weight: "bold" } }
@@ -137,13 +141,16 @@ const chartOptions = computed(() => ({
       titleColor: "#0f766e",
       bodyColor: "#134e4a",
       borderColor: "#a5f3fc",
-      borderWidth: 1
+      borderWidth: 1,
+      callbacks: {
+        label: (ctx) => `Serapan: ${Number(ctx.parsed.y || 0).toFixed(2)}%`
+      }
     }
   },
   scales: {
     x: {
       ticks: { color: "#115e59", font: { size: 10, weight: "600" } },
-      grid: { color: "rgba(13, 148, 136, 0.08)" }
+      grid: { display: false }
     },
     y: {
       min: 0,
@@ -163,7 +170,7 @@ const handlePrint = () => {
 };
 
 const handleTambah = () => {
-  router.push("/progres/tambah");
+  router.push("/pembayaran");
 };
 
 const handleEditProgres = (id) => {
@@ -171,24 +178,29 @@ const handleEditProgres = (id) => {
 };
 
 const handleHapusProgres = async (item) => {
-  const label = item?.pekerjaan || item?.nama_kegiatan || "data progres ini";
-  if (!confirm(`Hapus laporan progres "${label}"?`)) return;
+  const label = item?.pekerjaan || item?.nama_kegiatan || "data progres keuangan ini";
+  if (!confirm(`Hapus catatan progres keuangan "${label}"?`)) return;
 
   try {
     errorMessage.value = "";
     const response = await fetch(`https://sipekak-vol-2.vercel.app/api/progres/${item.id}`, {
       method: "DELETE",
-      headers: { "X-Developer": "Oultra29", ...(localStorage.getItem("token") ? { Authorization: `Bearer ${localStorage.getItem("token")}` } : {}) }
+      headers: {
+        "X-Developer": "Oultra29",
+        ...(localStorage.getItem("token")
+          ? { Authorization: `Bearer ${localStorage.getItem("token")}` }
+          : {})
+      }
     });
     const result = await response.json();
     if (result?.success || response.ok) {
-      successMessage.value = "Laporan progres berhasil dihapus.";
+      successMessage.value = "Catatan progres keuangan berhasil dihapus.";
       await fetchProgres();
     } else {
-      errorMessage.value = result?.message || "Gagal menghapus laporan progres.";
+      errorMessage.value = result?.message || "Gagal menghapus catatan progres keuangan.";
     }
   } catch (err) {
-    console.error("[Oultra29] Delete Progres Error:", err);
+    console.error("[Oultra29] Delete Progres Keuangan Error:", err);
     errorMessage.value = "Terjadi kesalahan saat menghapus data.";
   }
 };
@@ -244,6 +256,33 @@ onMounted(() => {
         >
           &times;
         </button>
+      </div>
+    </div>
+
+    <div class="sda-inner print:hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="rounded-2xl bg-white/95 border border-cyan-200/90 p-4 shadow-xs">
+        <span class="text-[10px] font-extrabold uppercase tracking-wider text-teal-700">Total Pagu Terpantau</span>
+        <p class="mt-1 text-base sm:text-lg font-mono font-extrabold text-teal-950">
+          {{ formatRupiah(ringkasanKeuangan.totalPagu) }}
+        </p>
+      </div>
+      <div class="rounded-2xl bg-white/95 border border-cyan-200/90 p-4 shadow-xs">
+        <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">Realisasi Keuangan</span>
+        <p class="mt-1 text-base sm:text-lg font-mono font-extrabold text-emerald-700">
+          {{ formatRupiah(ringkasanKeuangan.totalRealisasi) }}
+        </p>
+      </div>
+      <div class="rounded-2xl bg-white/95 border border-cyan-200/90 p-4 shadow-xs">
+        <span class="text-[10px] font-extrabold uppercase tracking-wider text-cyan-800">Persentase Serapan</span>
+        <p class="mt-1 text-base sm:text-lg font-mono font-extrabold text-cyan-800">
+          {{ ringkasanKeuangan.rataSerapan.toFixed(2) }}%
+        </p>
+      </div>
+      <div class="rounded-2xl bg-white/95 border border-cyan-200/90 p-4 shadow-xs">
+        <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-700">Sisa Anggaran</span>
+        <p class="mt-1 text-base sm:text-lg font-mono font-extrabold text-amber-700">
+          {{ formatRupiah(ringkasanKeuangan.totalSisa) }}
+        </p>
       </div>
     </div>
 

@@ -1,6 +1,6 @@
 /**
- * Progres Kegiatan Routes - SIPeKaK SDA DPUPR Karimun
- * Developer ID: Oultra29
+- Progres Keuangan Routes (Terdata Otomatis dari Pembayaran & DPA SIPD)
+- Developer ID: Oultra29
  */
 const express = require('express');
 const router = express.Router();
@@ -13,7 +13,6 @@ router.use(validateBusinessPayload);
 const { PrismaClient } = require('@prisma/client');
 const db = new PrismaClient();
 
-// Helper parsing angka aman
 const parseAngka = (val, fallback = 0) => {
   if (val === null || val === undefined || val === '') return fallback;
   if (typeof val === 'number') return Number.isFinite(val) ? val : fallback;
@@ -22,46 +21,116 @@ const parseAngka = (val, fallback = 0) => {
   return Number.isFinite(parsed) ? parsed : fallback;
 };
 
-// Helper normalisasi respons agar kompatibel dengan tabel & grafik Kurva S
-const formatProgresData = (item) => {
-  const mingguKe = parseInt(item.minggu_ke, 10) || 1;
-  const realisasi = parseAngka(item.realisasi_fisik ?? item.progres_fisik, 0);
-  const target = parseAngka(item.target_rencana, 0);
-  const deviasi = parseAngka(item.deviasi, Number((realisasi - target).toFixed(2)));
+const parseMetaKeuangan = (raw) => {
+  if (!raw) return {};
+  if (typeof raw === 'object') return raw;
+  try {
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+};
+
+// Bangun ringkasan keuangan dari kegiatan + pembayaran terkait
+const buildKeuanganSummary = (item, pembayaranList = []) => {
+  const keg = item.kegiatan || {};
+  const dpa = keg.sipd_dpa || {};
+  const meta = parseMetaKeuangan(item.uraian_pekerjaan);
+
+  const listBayar = Array.isArray(pembayaranList) ? pembayaranList : [];
+  const totalDariPembayaran = listBayar.reduce((sum, row) => {
+    const nominal = parseAngka(row.nilai_pembayaran ?? row.nilai_bruto ?? row.nilai_netto, 0);
+    return sum + nominal;
+  }, 0);
+
+  const realisasiKeuangan =
+    listBayar.length > 0
+      ? totalDariPembayaran
+      : parseAngka(meta.realisasi_keuangan ?? item.realisasi_keuangan, 0);
+
+  const paguAnggaran = parseAngka(
+    dpa.pagu_aktif ?? keg.pagu_anggaran ?? keg.nilai_kontrak ?? item.target_rencana ?? meta.pagu_anggaran,
+    0
+  );
+
+  const sisaAnggaran = Math.max(0, paguAnggaran - realisasiKeuangan);
+  const persentaseKeuangan =
+    paguAnggaran > 0
+      ? Number(Math.min((realisasiKeuangan / paguAnggaran) * 100, 999.99).toFixed(2))
+      : 0;
+
+  const mingguKe = parseInt(item.minggu_ke, 10) || (listBayar.length > 0 ? listBayar.length : 1);
+  const latestBayar = listBayar[0] || null;
+  const namaPekerjaan =
+    item.pekerjaan || keg.pekerjaan || keg.nama_kegiatan || dpa.uraian_rekening || '-';
 
   return {
     ...item,
+    pekerjaan: namaPekerjaan,
+    nama_kegiatan: keg.nama_kegiatan || namaPekerjaan,
+    penyedia_jasa: keg.penyedia_jasa || '-',
+    nomor_dpa: dpa.nomor_dpa || '-',
     minggu_ke: mingguKe,
-    termin: item.termin || `Minggu ${mingguKe}`,
-    realisasi_fisik: realisasi,
-    progres_fisik: realisasi,
-    target_rencana: target,
-    deviasi,
-    periode_awal: item.periode_awal || item.tanggal_laporan || '',
-    periode_akhir: item.periode_akhir || '',
-    keterangan: item.keterangan || item.uraian_pekerjaan || '',
+    termin: item.termin || latestBayar?.termin || `Pembayaran (${listBayar.length}x)`,
+    pagu_anggaran: paguAnggaran,
+    nilai_kontrak: parseAngka(keg.nilai_kontrak, 0),
+    realisasi_keuangan: realisasiKeuangan,
+    sisa_anggaran: sisaAnggaran,
+    persentase_keuangan: persentaseKeuangan,
+    jumlah_transaksi: listBayar.length || parseInt(meta.jumlah_transaksi, 10) || 0,
+    sumber_data: meta.source || 'PEMBAYARAN_OTOMATIS',
+    periode_awal: item.periode_awal || latestBayar?.tanggal_bayar || item.tanggal_laporan || '',
+    periode_akhir: item.periode_akhir || latestBayar?.tanggal_bayar || '',
+    keterangan:
+      item.keterangan ||
+      `Serapan keuangan ${persentaseKeuangan}% dari pagu Rp ${paguAnggaran.toLocaleString('id-ID')}`,
   };
 };
 
-// GET: Ambil semua data progres
+// GET: Ambil semua data progres keuangan (diselaraskan dengan data pembayaran)
 router.get('/', async (req, res) => {
   try {
-    const progresList = await db.progres.findMany({
-      include: { kegiatan: true },
-      orderBy: [{ minggu_ke: 'asc' }, { id: 'desc' }],
-    });
+    const [progresList, semuaPembayaran] = await Promise.all([
+      db.progres.findMany({
+        include: {
+          kegiatan: {
+            include: { sipd_dpa: true },
+          },
+        },
+        orderBy: [{ id: 'desc' }],
+      }),
+      db.pembayaran.findMany({
+        orderBy: { id: 'desc' },
+      }),
+    ]);
+
+    const bayarByKegiatan = new Map();
+    for (const bayar of semuaPembayaran) {
+      if (!bayar.kegiatan_id) continue;
+      if (!bayarByKegiatan.has(bayar.kegiatan_id)) {
+        bayarByKegiatan.set(bayar.kegiatan_id, []);
+      }
+      bayarByKegiatan.get(bayar.kegiatan_id).push(bayar);
+    }
+
+    const formatted = progresList.map((item) =>
+      buildKeuanganSummary(item, item.kegiatan_id ? bayarByKegiatan.get(item.kegiatan_id) : [])
+    );
+
     res.json({
       success: true,
+      mode: 'KEUANGAN_ONLY',
       developer: 'Oultra29',
-      data: progresList.map(formatProgresData),
+      data: formatted,
     });
   } catch (err) {
-    console.error('[Oultra29] Get Progres Error:', err);
+    console.error('[Oultra29] Get Progres Keuangan Error:', err);
     res.status(500).json({ success: false, message: err.message });
   }
 });
 
-// GET: Ambil detail progres berdasarkan ID
+// GET: Ambil detail progres keuangan berdasarkan ID
 router.get('/:id', async (req, res) => {
   try {
     const id = Number(req.params.id);
@@ -71,82 +140,36 @@ router.get('/:id', async (req, res) => {
 
     const progres = await db.progres.findUnique({
       where: { id },
-      include: { kegiatan: true },
+      include: {
+        kegiatan: {
+          include: { sipd_dpa: true },
+        },
+      },
     });
     if (!progres) {
       return res.status(404).json({ success: false, message: 'Data progres tidak ditemukan.' });
     }
 
+    const pembayaranList = progres.kegiatan_id
+      ? await db.pembayaran.findMany({
+          where: { kegiatan_id: progres.kegiatan_id },
+          orderBy: { id: 'desc' },
+        })
+      : [];
+
     res.json({
       success: true,
+      mode: 'KEUANGAN_ONLY',
       developer: 'Oultra29',
-      data: formatProgresData(progres),
+      data: buildKeuanganSummary(progres, pembayaranList),
     });
   } catch (err) {
-    console.error('[Oultra29] Get Detail Progres Error:', err);
+    console.error('[Oultra29] Get Detail Progres Keuangan Error:', err);
     res.status(500).json({ success: false, message: err.message });
   }
 });
 
-// POST: Tambah laporan progres baru
-router.post('/', async (req, res) => {
-  try {
-    const body = req.body || {};
-    const parsedKegiatanId = Number(body.kegiatan_id);
-    const kegiatanId = Number.isInteger(parsedKegiatanId) && parsedKegiatanId > 0 ? parsedKegiatanId : null;
-
-    const mingguKe = parseInt(body.minggu_ke ?? body.minggu, 10) || 1;
-    const realisasiFisik = parseAngka(body.realisasi_fisik ?? body.progres_fisik ?? body.realisasi, 0);
-    const targetRencana = parseAngka(body.target_rencana ?? body.target, 0);
-    const deviasi = parseAngka(body.deviasi, Number((realisasiFisik - targetRencana).toFixed(2)));
-    const periodeAwal = body.periode_awal || body.tanggal_laporan || new Date().toISOString().split('T')[0];
-    const periodeAkhir = body.periode_akhir || '';
-    const keterangan = body.keterangan || body.uraian_pekerjaan || '';
-    const status = body.status || 'Dalam Proses';
-
-    const newProgres = await db.progres.create({
-      data: {
-        kegiatan_id: kegiatanId,
-        pekerjaan: body.pekerjaan || '',
-        minggu_ke: mingguKe,
-        termin: body.termin || `Minggu ${mingguKe}`,
-        realisasi_fisik: realisasiFisik,
-        progres_fisik: realisasiFisik,
-        target_rencana: targetRencana,
-        deviasi,
-        periode_awal: periodeAwal,
-        periode_akhir: periodeAkhir,
-        tanggal_laporan: periodeAwal,
-        status,
-        keterangan,
-        uraian_pekerjaan: keterangan,
-      },
-    });
-
-    // Perbarui capaian fisik pada tabel kegiatan jika terhubung
-    if (kegiatanId) {
-      await db.kegiatan.updateMany({
-        where: { id: kegiatanId },
-        data: {
-          persentase_fisik: realisasiFisik,
-          status_kegiatan: status.includes('Selesai') ? 'Selesai' : 'Berjalan',
-        },
-      });
-    }
-
-    res.status(201).json({
-      success: true,
-      message: 'Laporan progres berhasil ditambahkan.',
-      developer: 'Oultra29',
-      data: formatProgresData(newProgres),
-    });
-  } catch (err) {
-    console.error('[Oultra29] Create Progres Error:', err);
-    res.status(500).json({ success: false, message: err.message });
-  }
-});
-
-// PUT: Update laporan progres
+// PUT: Perbarui catatan/keterangan atau status progres keuangan
 router.put('/:id', async (req, res) => {
   try {
     const id = Number(req.params.id);
@@ -154,62 +177,52 @@ router.put('/:id', async (req, res) => {
       return res.status(400).json({ success: false, message: 'ID progres tidak valid.' });
     }
 
-    const body = req.body || {};
-    const parsedKegiatanId = Number(body.kegiatan_id);
-    const kegiatanId = Number.isInteger(parsedKegiatanId) && parsedKegiatanId > 0 ? parsedKegiatanId : null;
+    const existing = await db.progres.findUnique({ where: { id } });
+    if (!existing) {
+      return res.status(404).json({ success: false, message: 'Data progres tidak ditemukan.' });
+    }
 
-    const mingguKe = parseInt(body.minggu_ke ?? body.minggu, 10) || 1;
-    const realisasiFisik = parseAngka(body.realisasi_fisik ?? body.progres_fisik ?? body.realisasi, 0);
-    const targetRencana = parseAngka(body.target_rencana ?? body.target, 0);
-    const deviasi = parseAngka(body.deviasi, Number((realisasiFisik - targetRencana).toFixed(2)));
-    const periodeAwal = body.periode_awal || body.tanggal_laporan || '';
-    const periodeAkhir = body.periode_akhir || '';
-    const keterangan = body.keterangan || body.uraian_pekerjaan || '';
-    const status = body.status || 'Dalam Proses';
+    const body = req.body || {};
+    const keterangan = body.keterangan ?? existing.keterangan ?? '';
+    const status = body.status ?? existing.status ?? 'Dalam Proses Bayar';
 
     const updated = await db.progres.update({
       where: { id },
       data: {
-        kegiatan_id: kegiatanId,
-        pekerjaan: body.pekerjaan || '',
-        minggu_ke: mingguKe,
-        termin: body.termin || `Minggu ${mingguKe}`,
-        realisasi_fisik: realisasiFisik,
-        progres_fisik: realisasiFisik,
-        target_rencana: targetRencana,
-        deviasi,
-        periode_awal: periodeAwal,
-        periode_akhir: periodeAkhir,
-        tanggal_laporan: periodeAwal,
+        ...(body.pekerjaan ? { pekerjaan: body.pekerjaan } : {}),
+        ...(body.termin ? { termin: body.termin } : {}),
+        ...(body.periode_awal ? { periode_awal: body.periode_awal } : {}),
+        ...(body.periode_akhir ? { periode_akhir: body.periode_akhir } : {}),
         status,
         keterangan,
-        uraian_pekerjaan: keterangan,
+      },
+      include: {
+        kegiatan: {
+          include: { sipd_dpa: true },
+        },
       },
     });
 
-    if (kegiatanId) {
-      await db.kegiatan.updateMany({
-        where: { id: kegiatanId },
-        data: {
-          persentase_fisik: realisasiFisik,
-          status_kegiatan: status.includes('Selesai') ? 'Selesai' : 'Berjalan',
-        },
-      });
-    }
+    const pembayaranList = updated.kegiatan_id
+      ? await db.pembayaran.findMany({
+          where: { kegiatan_id: updated.kegiatan_id },
+          orderBy: { id: 'desc' },
+        })
+      : [];
 
     res.json({
       success: true,
-      message: 'Laporan progres berhasil diperbarui.',
+      message: 'Catatan progres keuangan berhasil diperbarui.',
       developer: 'Oultra29',
-      data: formatProgresData(updated),
+      data: buildKeuanganSummary(updated, pembayaranList),
     });
   } catch (err) {
-    console.error('[Oultra29] Update Progres Error:', err);
+    console.error('[Oultra29] Update Progres Keuangan Error:', err);
     res.status(500).json({ success: false, message: err.message });
   }
 });
 
-// DELETE: Hapus laporan progres
+// DELETE: Hapus catatan progres keuangan
 router.delete('/:id', async (req, res) => {
   try {
     const id = Number(req.params.id);
@@ -223,11 +236,11 @@ router.delete('/:id', async (req, res) => {
 
     res.json({
       success: true,
-      message: 'Data progres berhasil dihapus.',
+      message: 'Data progres keuangan berhasil dihapus.',
       developer: 'Oultra29',
     });
   } catch (err) {
-    console.error('[Oultra29] Delete Progres Error:', err);
+    console.error('[Oultra29] Delete Progres Keuangan Error:', err);
     if (err.code === 'P2025') {
       return res.status(404).json({ success: false, message: 'Data progres sudah tidak ditemukan.' });
     }
@@ -236,7 +249,3 @@ router.delete('/:id', async (req, res) => {
 });
 
 module.exports = router;
-
-
-
-
