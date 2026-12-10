@@ -159,6 +159,87 @@ const syncProgresKeuanganFromPembayaran = async (kegiatanId) => {
   });
 };
 
+// GET: Rekap judul pekerjaan yang sudah dibayar untuk ditampilkan otomatis di Dashboard Utama
+router.get('/rekap-terbayar', async (req, res) => {
+  try {
+    const pembayaranList = await db.pembayaran.findMany({
+      where: {
+        kegiatan: {
+          sipd_dpa_id: {
+            not: null,
+          },
+        },
+      },
+      include: {
+        kegiatan: {
+          include: {
+            sipd_dpa: true,
+          },
+        },
+      },
+      orderBy: { id: 'desc' },
+    });
+
+    const groupedMap = new Map();
+
+    for (const row of pembayaranList) {
+      const formatted = formatPembayaranRow(row);
+      const nominal = toNumber(
+        row.nilai_pembayaran ?? row.nilai_bruto ?? row.nilai_netto ?? formatted.jumlah_pembayaran,
+        0
+      );
+      if (nominal <= 0) continue;
+
+      const key = row.kegiatan_id ? `keg-${row.kegiatan_id}` : `bayar-${row.id}`;
+      const statusStr = String(row.status_bayar || 'Belum Lunas');
+      const isLunasRow = statusStr.toLowerCase().includes('lunas') && !statusStr.toLowerCase().includes('belum');
+
+      if (!groupedMap.has(key)) {
+        groupedMap.set(key, {
+          id: row.id,
+          kegiatan_id: row.kegiatan_id,
+          judul_pekerjaan: formatted.pekerjaan || formatted.nama_pekerjaan || '-',
+          nama_kegiatan: formatted.nama_kegiatan || '-',
+          penyedia_jasa: formatted.penyedia_jasa || '-',
+          pagu_anggaran: toNumber(formatted.pagu_anggaran, 0),
+          total_terbayar: nominal,
+          jumlah_transaksi: 1,
+          termin_terakhir: row.termin || '-',
+          tanggal_bayar_terakhir: row.tanggal_bayar || row.tanggal_bap || '',
+          status_bayar: isLunasRow ? 'Lunas' : (row.status_bayar || 'Dalam Proses Bayar'),
+          is_lunas: isLunasRow,
+        });
+      } else {
+        const curr = groupedMap.get(key);
+        curr.total_terbayar += nominal;
+        curr.jumlah_transaksi += 1;
+        if (isLunasRow) {
+          curr.is_lunas = true;
+          curr.status_bayar = 'Lunas';
+        }
+      }
+    }
+
+    const rekapList = Array.from(groupedMap.values());
+    const totalNominalTerbayar = rekapList.reduce((acc, item) => acc + item.total_terbayar, 0);
+    const jumlahLunas = rekapList.filter((item) => item.is_lunas).length;
+
+    res.json({
+      success: true,
+      developer: 'Oultra29',
+      summary: {
+        total_pekerjaan_terbayar: rekapList.length,
+        jumlah_lunas: jumlahLunas,
+        total_nominal_terbayar: totalNominalTerbayar,
+      },
+      data: rekapList,
+    });
+  } catch (err) {
+    console.error('[Oultra29] Get Rekap Terbayar Error:', err);
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
 // GET: Ambil hanya data pembayaran yang paket kegiatannya masih aktif & tertaut DPA SIPD
 router.get('/', async (req, res) => {
   try {

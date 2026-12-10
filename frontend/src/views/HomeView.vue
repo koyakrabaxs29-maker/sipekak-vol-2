@@ -1,11 +1,12 @@
 <script setup>
 /**
- * Dashboard Beranda - SIPeKaK Bidang SDA Dinas PUPR Kabupaten Karimun
- * Tema Segar Sumber Daya Air (Full-Bleed Banner & Tabel, Zero Navy Blue)
- * Developer ID / Signature: Oultra29
+- Dashboard Beranda - SIPeKaK Bidang SDA Dinas PUPR Kabupaten Karimun
+- Tema Segar Sumber Daya Air (Full-Bleed Banner & Tabel, Zero Navy Blue)
+- Developer ID / Signature: Oultra29
  */
 import DashboardHeroBanner from "../components/home/DashboardHeroBanner.vue";
 import DashboardRecentActivitiesTable from "../components/home/DashboardRecentActivitiesTable.vue";
+import DashboardPaidWorksTable from "../components/home/DashboardPaidWorksTable.vue";
 import { useDashboardHome } from "../composables/useDashboardHome";
 
 const {
@@ -45,5 +46,7 @@ const {
       @edit="handleEdit"
       @delete="handleDelete"
     />
+
+    <DashboardPaidWorksTable />
   </div>
 </template>
