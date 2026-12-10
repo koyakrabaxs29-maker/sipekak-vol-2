@@ -973,12 +973,3 @@ const handlePrint = () => {
 }
 </style>
 
-
-
-
-
-
-
-
-
-

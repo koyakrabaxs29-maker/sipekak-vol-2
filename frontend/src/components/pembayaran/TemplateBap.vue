@@ -325,5 +325,3 @@ const terbilangBayar = computed(() =>
   </div>
 </template>
 
-
-

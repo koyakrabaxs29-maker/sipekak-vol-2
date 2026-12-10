@@ -239,5 +239,3 @@ const terbilangPungutan = computed(() =>
   </div>
 </template>
 
-
-

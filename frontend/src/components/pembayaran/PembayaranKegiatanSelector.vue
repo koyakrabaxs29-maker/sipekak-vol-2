@@ -246,4 +246,3 @@ const formatRupiah = (val) =>
   </section>
 </template>
 
-

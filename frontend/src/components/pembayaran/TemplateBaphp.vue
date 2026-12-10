@@ -191,5 +191,3 @@ const rupiah = (val) => {
   </div>
 </template>
 
-
-

@@ -259,5 +259,3 @@ const terbilangKontrak = computed(() =>
   </div>
 </template>
 
-
-

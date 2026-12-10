@@ -142,9 +142,3 @@ const standarChecklistSppLs = [
   </div>
 </template>
 
-
-
-
-
-
-

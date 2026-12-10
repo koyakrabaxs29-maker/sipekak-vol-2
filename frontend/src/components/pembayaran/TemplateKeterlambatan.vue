@@ -257,5 +257,3 @@ const terbilangDenda = computed(() =>
   </div>
 </template>
 
-
-

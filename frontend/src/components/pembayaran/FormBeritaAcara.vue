@@ -82,9 +82,7 @@ const formatAngka = (val) => new Intl.NumberFormat('id-ID').format(Number(val) |
       <h3 class="text-xs sm:text-sm font-medium text-teal-950 uppercase tracking-wide">
         V. Berita Acara, Nota Dinas, Bend 4 BT, Pajak &amp; Kwitansi (10 Dokumen)
       </h3>
-      <span class="text-[11px] font-normal text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full">
-        Terhubung Otomatis ke Seluruh 10 Template Cetak F4
-      </span>
+      
     </div>
 
     <!-- A. BAKP & BAST (Dokumen 1 & 2) -->
@@ -519,5 +517,4 @@ const formatAngka = (val) => new Intl.NumberFormat('id-ID').format(Number(val) |
     </div>
   </div>
 </template>
-
 

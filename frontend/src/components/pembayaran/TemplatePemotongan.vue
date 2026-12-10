@@ -373,4 +373,3 @@ const terbilangPotongan = computed(() =>
 }
 </style>
 
-

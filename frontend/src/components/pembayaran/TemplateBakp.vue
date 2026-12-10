@@ -360,11 +360,3 @@ const totalAngsuranSebelumnya = computed(() =>
   </div>
 </template>
 
-
-
-
-
-
-
-
-
